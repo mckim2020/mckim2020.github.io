@@ -1,50 +1,31 @@
 <!DOCTYPE html>
 <!--
   Accelerated Atomistic Simulations: a visual showcase of the importance-sampling
-  Langevin framework applied to three atomistic rare events (LJ7, a Pt adatom on
-  Pt(001), a vacancy in bcc Fe).
+  Langevin framework applied to four atomistic rare events (LJ7, a Pt adatom on
+  Pt(001), a vacancy in bcc Fe, and kink migration on a 30° partial dislocation in Si).
 
-  Media: ../figs/accel_atomistic/
-    renders  -> JPEG, q82, 1600 + 800 px (stages, thumbnails) or 1400 + 700 px (channel cards)
-    plots    -> 8-bit PNG, at most 1400 px. The results band shows *_arrhenius_dark.png (the
-                paper's plots recolored for the dark band, transparent background); the
-                lightbox opens the paper versions (*_arrhenius.png). The dark versions were
-                made by converting white to transparency and black ink to light gray, keeping
-                every hue; regenerate them if the paper figures change.
-    LJ7 clip -> lj7_trajectory.mp4 (H.264, 640 x 640, no audio) + lj7_trajectory_poster.jpg
-    card     -> accel_atomistic_card.jpg (1272 x 630; research grid thumbnail on index.html and
-                research.html; subjects kept inside the central area so object-fit: cover
-                never clips them at any card width)
+  Media:
+    ../figs/accel_atomistic/
+      renders  -> JPEG, q82, 1600 + 800 px (stages, thumbnails) or 1400 + 700 px (channel cards)
+      plots    -> 8-bit PNG, at most 1400 px. The results band shows *_arrhenius_dark.png (the
+                  paper's plots recolored for the dark band, transparent background); the
+                  lightbox opens the paper versions (*_arrhenius.png).
+      LJ7 clip -> lj7_trajectory.mp4 (H.264, 640 x 640, no audio) + lj7_trajectory_poster.jpg
+      card     -> accel_atomistic_card.jpg (1272 x 630; research grid thumbnail on index.html and
+                  research.html)
+    ../figs/accel_crystals/
+      clips    -> H.264 MP4s (at most 720 px, +faststart, no audio) + JPEG posters shared with
+                  accel_crystals.html (adatom_Md.mp4, vacancy_M1.mp4, kink_M1.mp4, etc.)
 
-  ANIMATION SLOTS (drop a GIF into figs/accel_atomistic/ and it appears; no HTML edit needed)
-    lj7_animation.gif      LJ7 stage         fallback: lj7_trajectory.mp4 (looping video)
-    adatom_animation.gif   Pt adatom stage   fallback: adatom_paths_diagonal_*.jpg (still)
-    vacancy_animation.gif  Fe vacancy stage  fallback: vacancy_supercell_*.jpg (still)
-
-  How a slot works: each figure.stage stacks <img class="slot-gif"> (pointing at the GIF)
-  over its fallback. If the GIF loads, its onload adds .has-gif to the stage: the GIF fades
-  in over the fallback, the LJ7 video is paused (and never downloaded if the GIF answers
-  before it is needed), the stage tag and caption switch to the neutral text in their span.cap-gif (edit
-  the figcaption's span.cap-gif to describe your GIF), the enlarge button opens the GIF, and
-  a pause/play button appears. With prefers-reduced-motion the fallback still or poster shows
-  (and enlarges) until the visitor presses play. If the file is missing, onerror removes the
-  <img> and the fallback stays. Trade-off: a static site cannot know whether a file exists
-  without asking, so each visit logs one expected 404 per missing GIF.
-
-  GIF size: the stages are square, so square GIFs fit best (others are letterboxed on white;
-  on the LJ7 stage white is multiplied into the blue dot grid). Aim for under about 1.5 MB;
-  to shrink a large GIF (or convert a video), for example:
-    ffmpeg -i in.gif -vf "fps=15,scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=3" -loop 0 out.gif
-
-  Facts: LJ7 values are in the posted ChemRxiv v2 preprint. Pt adatom and Fe vacancy values
-  come from the revised manuscript in preparation (not in the posted v2).
+  Facts: LJ7 values are in the posted ChemRxiv preprint. Pt adatom, Fe vacancy, and Si kink
+  values come from the revised manuscript in preparation (not in the posted preprint).
 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Accelerated Atomistic Simulations - Myung Chul Kim</title>
-  <meta name="description" content="Neural-network importance sampling of Langevin dynamics applied to three atomistic rare events: the LJ7 cluster, Pt adatom diffusion on Pt(001), and vacancy migration in bcc iron.">
+  <meta name="description" content="Neural-network importance sampling of Langevin dynamics applied to four atomistic rare events in 14 to 20,736 dimensions: LJ7, Pt adatom diffusion on Pt(001), vacancy migration in bcc iron, and kink migration in silicon.">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -157,6 +138,8 @@
       --pt-deep: 164, 68, 24;
       --fe: 150, 96, 76;
       --fe-deep: 118, 74, 58;
+      --si: 68, 108, 140;
+      --si-deep: 48, 80, 108;
     }
 
     html { scroll-behavior: smooth; scroll-padding-top: 64px; }
@@ -315,9 +298,9 @@
 
     .stats {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 14px;
-      max-width: 800px;
+      max-width: 1020px;
       margin: 0;
       padding: 0;
       list-style: none;
@@ -364,8 +347,8 @@
     .stat-value {
       display: block;
       margin: 14px 0 6px;
-      font: 600 clamp(2.1rem, 1.3rem + 2.1vw, 3rem)/1 var(--sans);
-      letter-spacing: -0.01em;
+      font: 600 clamp(1.75rem, 1.15rem + 1.55vw, 2.55rem)/1 var(--sans);
+      letter-spacing: -0.015em;
       white-space: nowrap;
     }
     .stat-d {
@@ -726,7 +709,9 @@
       object-fit: contain;
       transition: transform 1.6s var(--ease);
     }
-    .stage-video, .stage-poster { background: transparent; mix-blend-mode: multiply; }
+    .stage-video, .stage-poster { background: #ffffff; }
+    .stage[data-system="lj7"] .stage-video,
+    .stage[data-system="lj7"] .stage-poster { background: transparent; mix-blend-mode: multiply; }
     /* Without JS the clip has no source (it is lazy-loaded), so show its poster as an image
        instead of a video element with the browser's own controls. */
     .stage-box img.stage-poster { padding: 0; }
@@ -848,6 +833,58 @@
       transition: transform 0.2s var(--ease), background 0.2s;
     }
     .stage-btn:hover { transform: scale(1.08); background: #ffffff; }
+    .stage-card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      background: #ffffff;
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.05),
+        0 34px 64px -34px rgba(var(--acc), 0.6),
+        0 50px 90px -56px rgba(0, 0, 0, 0.4);
+    }
+    .stage-card .stage-box {
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .stage-card .stage-box::after { display: none; }
+    .stage-card[data-aspect="kink"] .stage-box { aspect-ratio: 720 / 612; }
+    .stage-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 16px;
+      border-top: 1px solid var(--line);
+      background: #fcfaf8;
+    }
+    .stage-bar .stage-bar-label {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font: 600 0.8rem/1.1 var(--sans);
+      color: #2b262c;
+    }
+    .stage-bar .stage-progress {
+      position: static;
+      flex: 1;
+      opacity: 1;
+    }
+    .stage-bar .stage-ctrls {
+      position: static;
+      flex: none;
+    }
+    .stage-bar .stage-btn {
+      width: 36px;
+      height: 36px;
+      font-size: 0.82rem;
+      background: #ffffff;
+    }
+    .plot-head i,
+    .card-title small i,
+    .card-title small sub,
+    .card-title small sup,
+    .lc { text-transform: none; }
     .stage figcaption {
       margin: 16px 2px 0;
       font: 400 0.9rem/1.5 var(--sans);
@@ -887,6 +924,10 @@
       height: 100%;
       object-fit: cover;
       transition: transform 0.7s var(--ease);
+    }
+    .thumb-img.contain img {
+      object-fit: contain;
+      padding: 6px;
     }
     .thumb-img::after {
       content: '\f00e';
@@ -1021,6 +1062,7 @@
     .cards { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
     .cards.modes { grid-template-columns: minmax(0, 1.25fr) repeat(4, minmax(0, 1fr)); }
     .cards.channels { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); }
+    .cards.kinks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .card {
       position: relative;
       display: flex;
@@ -1057,6 +1099,8 @@
     }
     .channels .card-pic { aspect-ratio: 1 / 0.88; }
     .channels .card-pic img { object-fit: cover; object-position: 50% 0%; padding: 0; }
+    .kinks .card-pic { aspect-ratio: 1 / 1.08; }
+    .kinks .card-pic img { object-fit: contain; padding: 8px; }
     .card-pic:hover img { transform: scale(1.06); }
     .card-pic .pic-label {
       position: absolute;
@@ -1261,8 +1305,8 @@
     .results .lead { max-width: 74ch; color: rgba(255, 255, 255, 0.84); }
     .plots {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 26px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
       margin-top: 46px;
     }
     .plot {
@@ -1372,7 +1416,7 @@
     .closing { padding: 92px 0 104px; background: var(--warm); }
     .links {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
       margin: 32px 0 0;
       padding: 0;
@@ -1563,8 +1607,13 @@
       .cards.modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .cards.modes .start { grid-column: span 3; }
       .cards.modes .start .card-pic { aspect-ratio: 16 / 5; }
+      .cards.kinks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 980px) {
+      .plots { grid-template-columns: 1fr; max-width: 580px; }
     }
     @media (max-width: 900px) {
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .intro-grid { grid-template-columns: 1fr; gap: 36px; }
       .sys-grid { grid-template-columns: 1fr; gap: 40px; }
       .system.flip .media { order: 0; }
@@ -1573,7 +1622,6 @@
       .cards.modes .start { grid-column: span 2; }
       .cards.channels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .cards.channels .wide { grid-column: span 2; order: 3; }
-      .plots { grid-template-columns: 1fr; max-width: 640px; }
       .links { grid-template-columns: 1fr; }
       .verdicts { grid-template-columns: 1fr; }
       .switcher-title { display: none; }
@@ -1636,6 +1684,8 @@
       .cards.modes .card-body { padding: 12px 13px 14px; }
       .cards.channels { grid-template-columns: 1fr; }
       .cards.channels .wide { grid-column: auto; order: 0; }
+      .cards.kinks { grid-template-columns: 1fr; }
+      .pills { flex-wrap: wrap; justify-content: center; gap: 2px; }
       .card-row { flex-direction: column; gap: 6px; }
       .results { padding: 80px 0 76px; }
       .plot { padding: 12px 12px 16px; border-radius: 20px; }
@@ -1690,13 +1740,13 @@
 
       <div class="hero-inner">
         <div class="hero-copy">
-          <p class="hero-kicker">Applications &middot; Rare events in 14 to 2055 dimensions</p>
+          <p class="hero-kicker">Applications &middot; Rare events in 14 to 20,736 dimensions</p>
           <h1 class="hero-title" id="page-title"><span class="t1">Accelerated Atomistic</span> <span class="t2">Simulations</span></h1>
           <p class="hero-sub">Overdamped Langevin dynamics, guided by a neural-network committor, with path weights that correct its error.</p>
           <p class="hero-authors">Michael M. Kim and Wei Cai &middot; Department of Mechanical Engineering, Stanford University &middot; <a href="../docs/importance_sampling_langevin.pdf" target="_blank" rel="noopener noreferrer">Posted preprint (PDF)</a> &middot; <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15000772" target="_blank" rel="noopener noreferrer">ChemRxiv</a></p>
         </div>
 
-        <ul class="stats" aria-label="The three systems">
+        <ul class="stats" aria-label="The four systems">
           <li>
             <a class="stat" href="#lj7" style="--acc: 96, 158, 226;" aria-label="LJ7, 14 dimensions: seven Lennard-Jones discs. Jump to the section.">
               <span class="stat-top"><span class="stat-dot"></span>LJ7</span>
@@ -1721,6 +1771,14 @@
               <i class="fa-solid fa-arrow-down stat-go" aria-hidden="true"></i>
             </a>
           </li>
+          <li>
+            <a class="stat" href="#kink" style="--acc: 112, 166, 206;" aria-label="Si kink, 20736 dimensions: migration on a 30-degree partial dislocation. Jump to the section.">
+              <span class="stat-top"><span class="stat-dot"></span>Si kink</span>
+              <span class="stat-value"><span class="stat-d"><i>d</i> =</span><span class="count" data-to="20736">20736</span></span>
+              <span class="stat-label">Migration on a 30&deg; partial</span>
+              <i class="fa-solid fa-arrow-down stat-go" aria-hidden="true"></i>
+            </a>
+          </li>
         </ul>
       </div>
 
@@ -1742,6 +1800,7 @@
           <li><a class="pill" href="#lj7" data-spy="lj7" style="--acc: var(--lj7);"><span class="pill-dot"></span>LJ7</a></li>
           <li><a class="pill" href="#adatom" data-spy="adatom" style="--acc: var(--pt);"><span class="pill-dot"></span>Pt adatom</a></li>
           <li><a class="pill" href="#vacancy" data-spy="vacancy" style="--acc: var(--fe);"><span class="pill-dot"></span>Fe vacancy</a></li>
+          <li><a class="pill" href="#kink" data-spy="kink" style="--acc: var(--si);"><span class="pill-dot"></span>Si kink</a></li>
           <li><a class="pill" href="#results" data-spy="results" style="--acc: 140, 21, 21;"><span class="pill-dot"></span>Results</a></li>
         </ul>
       </div>
@@ -1808,9 +1867,7 @@
                          poster="../figs/accel_atomistic/lj7_trajectory_poster.jpg"
                          data-src="../figs/accel_atomistic/lj7_trajectory.mp4"
                          aria-label="Animation of seven discs rearranging from the C3 state into a C2 state along one accelerated transition path"></video>
-                  <img class="slot-gif" src="../figs/accel_atomistic/lj7_animation.gif" alt="Animation of the LJ7 cluster from our simulations" loading="lazy" decoding="async"
-                       onload="var s=this.closest('.stage');s.classList.add('has-gif');if(window.stageGif)window.stageGif(s);" onerror="this.remove();">
-                  <span class="stage-tag"><span class="live" aria-hidden="true"></span><span class="cap-fallback">Accelerated path &middot; C3 &rarr; C2</span><span class="cap-gif">Animation</span></span>
+                  <span class="stage-tag"><span class="live" aria-hidden="true"></span><span class="cap-fallback">Accelerated path &middot; C3 &rarr; C2</span></span>
                   <div class="stage-progress" aria-hidden="true"><span>C3</span><span class="sp-track"><span class="sp-fill"></span></span><span>C2</span></div>
                   <div class="stage-ctrls"></div>
                 </div>
@@ -1965,28 +2022,27 @@
           <div class="sys-grid">
             <div class="media reveal">
               <figure class="stage" data-system="adatom">
-                <div class="stage-box">
-                  <img class="stage-media" src="../figs/accel_atomistic/adatom_paths_diagonal_800.jpg"
-                       srcset="../figs/accel_atomistic/adatom_paths_diagonal_800.jpg 800w, ../figs/accel_atomistic/adatom_paths_diagonal_1600.jpg 1600w"
-                       sizes="(max-width: 900px) 92vw, 560px" width="800" height="800" loading="lazy" decoding="async"
-                       alt="Top view of the Pt(001) surface with four clouds of sampled configurations reaching from the adatom toward the four diagonal sites, colored blue to red by the learned importance function">
-                  <img class="slot-gif" src="../figs/accel_atomistic/adatom_animation.gif" alt="Animation of Pt adatom diffusion on Pt(001) from our simulations" loading="lazy" decoding="async"
-                       onload="var s=this.closest('.stage');s.classList.add('has-gif');if(window.stageGif)window.stageGif(s);" onerror="this.remove();">
-                  <span class="stage-tag"><span class="live" aria-hidden="true"></span><span class="cap-fallback">Sampled paths, colored by <i class="m">I</i></span><span class="cap-gif">Animation</span></span>
-                  <div class="stage-ctrls">
-                    <a class="stage-btn stage-expand" href="../figs/accel_atomistic/adatom_paths_diagonal_1600.jpg" data-gallery="adatom"
-                       data-alt="Sampled configurations on the Pt(001) surface, colored by the learned importance function"
-                       data-caption="Configurations along accelerated transition paths that end on the four diagonal sites at 1000&nbsp;K, seen from above and colored by the learned importance function I, from blue (0) through white (1/2) to red (1). The orange dot marks the initial adatom position."
-                       aria-label="Enlarge: sampled Pt adatom paths"><i class="fa-solid fa-expand" aria-hidden="true"></i></a>
+                <div class="stage-card">
+                  <div class="stage-box">
+                    <img class="stage-media stage-poster" src="../figs/accel_crystals/adatom_Md_poster.jpg" width="720" height="720" loading="lazy" decoding="async"
+                         alt="Top view of the Pt(001) surface during diagonal exchange: the original adatom (orange) displaces a top-layer atom (blue) onto a diagonal site">
+                    <video class="stage-media stage-video" autoplay muted loop playsinline preload="metadata"
+                           poster="../figs/accel_crystals/adatom_Md_poster.jpg"
+                           data-src="../figs/accel_crystals/adatom_Md.mp4"
+                           aria-label="Animation of a Pt adatom on Pt(001) undergoing diagonal exchange at 1000 K"></video>
+                  </div>
+                  <div class="stage-bar">
+                    <span class="stage-bar-label"><span class="live" aria-hidden="true"></span><span>Diagonal exchange (<i>M</i><sub>d</sub>)</span></span>
+                    <div class="stage-progress" aria-hidden="true"><span>A</span><span class="sp-track"><span class="sp-fill"></span></span><span>B</span></div>
+                    <div class="stage-ctrls"></div>
                   </div>
                 </div>
                 <figcaption>
-                  <span class="cap-fallback">Configurations along accelerated transition paths that end on the four diagonal sites at 1000&nbsp;K, seen from above and colored by the learned importance function <i>I</i>, from blue (0) through white (1/2) to red (1). The orange dot marks the initial adatom position.</span>
-                  <span class="cap-gif">Pt adatom on Pt(001): an animation from our simulations.</span>
+                  Sub-step reactive trajectory of diagonal exchange (<i>M</i><sub>d</sub>) on Pt(001) at 1000&nbsp;K: the original adatom (orange) takes the place of a top-layer atom, which rises onto a diagonally adjacent site (blue). See <a href="accel_crystals.html#adatom" style="color: var(--cardinal); font-weight: 600;">all four Pt adatom animations</a>.
                 </figcaption>
               </figure>
 
-              <ul class="thumbs four" style="--n: 4;">
+              <ul class="thumbs" style="--n: 5;">
                 <li>
                   <a class="thumb" href="../figs/accel_atomistic/adatom_slab_1600.jpg" data-gallery="adatom"
                      data-caption="The Pt(001) slab: the adatom (orange), the mobile substrate atoms (light gray) and the frozen bottom layers (dark gray). The dashed box is the simulation cell, periodic in x and y.">
@@ -2009,10 +2065,17 @@
                   </a>
                 </li>
                 <li>
+                  <a class="thumb" href="../figs/accel_atomistic/adatom_paths_diagonal_1600.jpg" data-gallery="adatom"
+                     data-caption="Configurations along accelerated transition paths that end on the four diagonal sites at 1000&nbsp;K, seen from above and colored by the learned importance function I, from blue (0) through white (1/2) to red (1). The orange dot marks the initial adatom position.">
+                    <span class="thumb-img"><img src="../figs/accel_atomistic/adatom_paths_diagonal_800.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Top view of the Pt(001) surface with four clouds of sampled configurations reaching toward the four diagonal sites"></span>
+                    <span class="thumb-label">Diagonal paths</span>
+                  </a>
+                </li>
+                <li>
                   <a class="thumb" href="../figs/accel_atomistic/adatom_paths_crucifix_1600.jpg" data-gallery="adatom"
-                     data-caption="Configurations along accelerated transition paths that end on a crucifix site, by exchange or by hopping, at 1000&nbsp;K, colored by the learned importance function I from blue (0) through white (1/2) to red (1).">
-                    <span class="thumb-img"><img src="../figs/accel_atomistic/adatom_paths_crucifix_800.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Top view with sampled configurations reaching toward the four nearest-neighbor sites along the surface axes"></span>
-                    <span class="thumb-label">Crucifix paths</span>
+                     data-caption="Configurations along accelerated transition paths that end on an orthogonal site, by exchange or by hopping, at 1000&nbsp;K, colored by the learned importance function I from blue (0) through white (1/2) to red (1).">
+                    <span class="thumb-img"><img src="../figs/accel_atomistic/adatom_paths_crucifix_800.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Top view with sampled configurations reaching toward the four orthogonal nearest-neighbor sites along the surface axes"></span>
+                    <span class="thumb-label">Orthogonal paths</span>
                   </a>
                 </li>
               </ul>
@@ -2065,18 +2128,18 @@
               <li class="card wide">
                 <div class="card-pics">
                   <a class="card-pic" href="../figs/accel_atomistic/adatom_channel_crucifix_exchange_1400.jpg" data-gallery="adatom"
-                     data-caption="Crucifix channel, by exchange: the adatom (orange) takes the place of a top-layer atom, which is ejected (blue) onto a nearest-neighbor adatom site.">
+                     data-caption="Orthogonal channel, by exchange: the adatom (orange) takes the place of a top-layer atom, which is ejected (blue) onto a nearest-neighbor orthogonal adatom site.">
                     <img src="../figs/accel_atomistic/adatom_channel_crucifix_exchange_700.jpg" width="700" height="700" loading="lazy" decoding="async" alt="Orange adatom and blue ejected atom, with arrows toward a nearest-neighbor site">
                     <span class="pic-label">Exchange</span>
                   </a>
                   <a class="card-pic" href="../figs/accel_atomistic/adatom_channel_crucifix_hop_1400.jpg" data-gallery="adatom"
-                     data-caption="Crucifix channel, by hopping: the adatom (orange) itself moves onto a nearest-neighbor adatom site without displacing a top-layer atom.">
+                     data-caption="Orthogonal channel, by hopping: the adatom (orange) itself moves onto a nearest-neighbor orthogonal adatom site without displacing a top-layer atom.">
                     <img src="../figs/accel_atomistic/adatom_channel_crucifix_hop_700.jpg" width="700" height="700" loading="lazy" decoding="async" alt="Orange adatom with an arrow to a translucent copy on the neighboring site">
                     <span class="pic-label">Hop</span>
                   </a>
                 </div>
                 <div class="card-body">
-                  <p class="card-title"><small>Crucifix &middot; by exchange or by hopping</small>Onto a nearest-neighbor site</p>
+                  <p class="card-title"><small>Orthogonal &middot; by exchange or by hopping</small>Onto a nearest-neighbor site</p>
                   <div class="card-row">
                     <p class="card-text"><b>Exchange:</b> the ejected atom lands on a nearest-neighbor site. Barrier 0.80&nbsp;eV.</p>
                     <p class="card-text"><b>Hop:</b> the adatom itself moves over. Barrier 1.07&nbsp;eV.</p>
@@ -2101,7 +2164,7 @@
                 </div>
               </li>
             </ul>
-            <p class="strip-foot">The other 51 sites share the remaining 8% of the rate. Without the weights, the diagonal-to-crucifix ratio comes out <b>11.4641</b> instead of <b>6.2665</b> (brute force 6.2750).</p>
+            <p class="strip-foot">The other 51 sites share the remaining 8% of the rate. Without the weights, the diagonal-to-orthogonal ratio comes out <b>11.4641</b> instead of <b>6.2665</b> (brute force 6.2750).</p>
           </div>
         </div>
       </section>
@@ -2127,28 +2190,34 @@
           <div class="sys-grid">
             <div class="media reveal">
               <figure class="stage" data-system="vacancy">
-                <div class="stage-box">
-                  <img class="stage-media" src="../figs/accel_atomistic/vacancy_supercell_800.jpg"
-                       srcset="../figs/accel_atomistic/vacancy_supercell_800.jpg 800w, ../figs/accel_atomistic/vacancy_supercell_1600.jpg 1600w"
-                       sizes="(max-width: 900px) 92vw, 560px" width="800" height="800" loading="lazy" decoding="async"
-                       alt="Cube of brown Fe atoms with the vacant site at the center, marked by an open circle and surrounded by eight orange neighbors">
-                  <img class="slot-gif" src="../figs/accel_atomistic/vacancy_animation.gif" alt="Animation of vacancy migration in bcc iron from our simulations" loading="lazy" decoding="async"
-                       onload="var s=this.closest('.stage');s.classList.add('has-gif');if(window.stageGif)window.stageGif(s);" onerror="this.remove();">
-                  <span class="stage-tag"><span class="live" aria-hidden="true"></span><span class="cap-fallback">685 atoms, all mobile</span><span class="cap-gif">Animation</span></span>
-                  <div class="stage-ctrls">
-                    <a class="stage-btn stage-expand" href="../figs/accel_atomistic/vacancy_supercell_1600.jpg" data-gallery="vacancy"
-                       data-alt="The periodic bcc Fe supercell with one vacant site"
-                       data-caption="The periodic bcc Fe supercell: 685 atoms around one vacant site (open circle), whose eight nearest neighbors are shown in orange. The dashed box is the periodic cell."
-                       aria-label="Enlarge: the bcc Fe supercell"><i class="fa-solid fa-expand" aria-hidden="true"></i></a>
+                <div class="stage-card">
+                  <div class="stage-box">
+                    <img class="stage-media stage-poster" src="../figs/accel_crystals/vacancy_M1_poster.jpg" width="720" height="720" loading="lazy" decoding="async"
+                         alt="Close-up of a blue Fe atom migrating along <111> into the vacant site surrounded by orange nearest neighbors">
+                    <video class="stage-media stage-video" autoplay muted loop playsinline preload="metadata"
+                           poster="../figs/accel_crystals/vacancy_M1_poster.jpg"
+                           data-src="../figs/accel_crystals/vacancy_M1.mp4"
+                           aria-label="Animation of vacancy migration in bcc iron along <111> at 800 K"></video>
+                  </div>
+                  <div class="stage-bar">
+                    <span class="stage-bar-label"><span class="live" aria-hidden="true"></span><span>&lang;111&rang; jump (<i>M</i><sub>1</sub>)</span></span>
+                    <div class="stage-progress" aria-hidden="true"><span>A</span><span class="sp-track"><span class="sp-fill"></span></span><span>B</span></div>
+                    <div class="stage-ctrls"></div>
                   </div>
                 </div>
                 <figcaption>
-                  <span class="cap-fallback">The periodic bcc Fe supercell: 685 atoms around one vacant site (open circle), whose eight nearest neighbors are shown in orange. The dashed box is the periodic cell.</span>
-                  <span class="cap-gif">Vacancy in bcc iron: an animation from our simulations.</span>
+                  Sub-step reactive trajectory of &lang;111&rang; vacancy migration (<i>M</i><sub>1</sub>) in bcc &alpha;-Fe at 800&nbsp;K: the migrating atom (blue) jumps into the initial vacancy (dashed orange ring), shifting the vacancy to the red ring.
                 </figcaption>
               </figure>
 
-              <ul class="thumbs" style="--n: 3;">
+              <ul class="thumbs four" style="--n: 4;">
+                <li>
+                  <a class="thumb" href="../figs/accel_atomistic/vacancy_supercell_1600.jpg" data-gallery="vacancy"
+                     data-caption="The periodic bcc Fe supercell: 685 atoms around one vacant site (open circle), whose eight nearest neighbors are shown in orange. The dashed box is the periodic cell.">
+                    <span class="thumb-img"><img src="../figs/accel_atomistic/vacancy_supercell_800.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Cube of brown Fe atoms with the vacant site at the center surrounded by eight orange neighbors"></span>
+                    <span class="thumb-label">The supercell</span>
+                  </a>
+                </li>
                 <li>
                   <a class="thumb" href="../figs/accel_atomistic/vacancy_jump_1600.jpg" data-gallery="vacancy"
                      data-caption="One jump, close up: the migrating atom (blue) moves into the vacant site (white arrow), and the vacancy moves the other way (orange arrow), from its initial site (dashed circle) to the original site of the migrating atom (solid circle). The other seven nearest neighbors are orange.">
@@ -2230,43 +2299,210 @@
         </div>
       </section>
 
+      <!-- ============================= Si KINK ============================= -->
+      <section class="system tint flip" id="kink" aria-labelledby="kink-title" style="--acc: var(--si); --acc-deep: var(--si-deep);">
+        <div class="blob" aria-hidden="true" style="right: -220px; top: 150px;"></div>
+        <div class="wrap">
+          <div class="sys-head reveal">
+            <span class="sys-num" aria-hidden="true">04</span>
+            <div>
+              <p class="eyebrow">Dislocation glide <span class="status"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i>Revised manuscript in preparation</span></p>
+              <h2 class="sys-title" id="kink-title">Kink migration in silicon</h2>
+              <ul class="specs">
+                <li class="key"><i>d</i> = 20736</li>
+                <li>6912 atoms, Stillinger&ndash;Weber</li>
+                <li>30&deg; partial dislocation, 4 channels</li>
+                <li>1200&nbsp;K, annealed to 900 &amp; 500&nbsp;K</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="sys-grid">
+            <div class="media reveal">
+              <figure class="stage" data-system="kink">
+                <div class="stage-card" data-aspect="kink">
+                  <div class="stage-box">
+                    <img class="stage-media stage-poster" src="../figs/accel_crystals/kink_M1_poster.jpg" width="720" height="612" loading="lazy" decoding="async"
+                         alt="Top view of the {111} glide-set bilayer during left-kink expansion M1 in silicon, with two orange moving atoms switching covalent bonds">
+                    <video class="stage-media stage-video" autoplay muted loop playsinline preload="metadata"
+                           poster="../figs/accel_crystals/kink_M1_poster.jpg"
+                           data-src="../figs/accel_crystals/kink_M1.mp4"
+                           aria-label="Animation of left-kink expansion M1 on a 30-degree partial dislocation in silicon at 1200 K"></video>
+                  </div>
+                  <div class="stage-bar">
+                    <span class="stage-bar-label"><span class="live" aria-hidden="true"></span><span>Left-kink expansion (<i>M</i><sub>1</sub>)</span></span>
+                    <div class="stage-progress" aria-hidden="true"><span>A</span><span class="sp-track"><span class="sp-fill"></span></span><span>B</span></div>
+                    <div class="stage-ctrls"></div>
+                  </div>
+                </div>
+                <figcaption>
+                  Sub-step reactive trajectory of left-kink expansion (<i>M</i><sub>1</sub>) on the {111} glide-set bilayer at 1200&nbsp;K: two core atoms (orange) switch covalent bonds, shifting the partial dislocation core (dashed orange) by one lattice spacing. See <a href="accel_crystals.html#kink" style="color: var(--cardinal); font-weight: 600;">all four Si kink animations</a>.
+                </figcaption>
+              </figure>
+
+              <ul class="thumbs" style="--n: 3;">
+                <li>
+                  <a class="thumb" href="../figs/accel_atomistic/kink_config_3d_1600.jpg" data-gallery="kink"
+                     data-caption="Three-dimensional view of the fully periodic 6912-atom triclinic silicon supercell containing a 30° partial dislocation dipole and a kink pair on the {111} glide plane. Kink-core atoms are shown in orange and the dislocation cores as dashed lines.">
+                    <span class="thumb-img contain"><img src="../figs/accel_atomistic/kink_config_3d_800.jpg" width="738" height="800" loading="lazy" decoding="async" alt="Three-dimensional silicon supercell containing a 30-degree partial dislocation dipole and kink pair"></span>
+                    <span class="thumb-label">The supercell</span>
+                  </a>
+                </li>
+                <li>
+                  <a class="thumb" href="../figs/accel_atomistic/kink_glide_2d_1600.jpg" data-gallery="kink"
+                     data-caption="Top view of the {111} glide-set bilayer showing upper-plane (light slate) and lower-plane (dark slate) silicon atoms, the dislocation cores (dashed black lines), and the left and right kink cores (orange).">
+                    <span class="thumb-img contain"><img src="../figs/accel_atomistic/kink_glide_2d_800.jpg" width="443" height="800" loading="lazy" decoding="async" alt="Top view of the {111} glide-set bilayer showing upper and lower silicon planes and both kink cores"></span>
+                    <span class="thumb-label">{111} glide plane</span>
+                  </a>
+                </li>
+                <li>
+                  <a class="thumb" href="../figs/accel_atomistic/kink_config_nn_1600.jpg" data-gallery="kink"
+                     data-caption="What the network reads: a local cluster of 215 atoms around both kink cores (red spheres; kink-core atoms in orange), with the remaining silicon bulk drawn translucent. All 20,736 atomic coordinates still evolve under biased Langevin dynamics.">
+                    <span class="thumb-img contain"><img src="../figs/accel_atomistic/kink_config_nn_800.jpg" width="738" height="800" loading="lazy" decoding="async" alt="Translucent silicon supercell highlighting the 215-atom red local cluster around both kink cores"></span>
+                    <span class="thumb-label">Network input</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div class="story reveal d1">
+              <div class="beat">
+                <h3 class="beat-label">The rare event</h3>
+                <p>A kink pair sits on a 30&deg; partial dislocation inside a fully periodic Stillinger&ndash;Weber silicon crystal of 6912 mobile atoms (<i>d</i>&nbsp;=&nbsp;20,736). Migration proceeds by localized covalent bond switching on the {111} glide-set bilayer along four competing channels: expansion or contraction at the left kink (<i>M</i><sub>1</sub>, <i>M</i><sub>2</sub>) or at the right kink (<i>M</i><sub>3</sub>, <i>M</i><sub>4</sub>). Region&nbsp;B checks only for a completed local bond switch, prescribing neither which kink moves nor in which direction.</p>
+              </div>
+              <div class="beat">
+                <h3 class="beat-label">What we found</h3>
+                <p>Using a SchNet graph neural network over 215 atoms around both kink cores, the importance-sampled rate at 1200&nbsp;K ((1.465&nbsp;&plusmn;&nbsp;0.054)&nbsp;&times;&nbsp;10<sup>&minus;1</sup>&nbsp;ps<sup>&minus;1</sup>) agrees with brute force ((1.479&nbsp;&plusmn;&nbsp;0.044)&nbsp;&times;&nbsp;10<sup>&minus;1</sup>&nbsp;ps<sup>&minus;1</sup>) to within 1%, while the committor-only estimate overshoots by 1.76&times;. All four channel shares match brute force within statistical error. Warm-started from 1200&nbsp;K and annealed to 900 and 500&nbsp;K—a 450&times; drop in rate—the method tracks brute force at 900&nbsp;K and lands within 2% of the per-channel non-Arrhenius extrapolation at 500&nbsp;K, where brute force is unavailable and the committor-only estimate is 3.6&times; too low.</p>
+                <ul class="chips">
+                  <li class="chip"><b>0.9%</b><span>gap to brute force at 1200&nbsp;K</span></li>
+                  <li class="chip"><b>450&times;</b><span>rate drop from 1200 to 500&nbsp;K</span></li>
+                  <li class="chip"><b>3.6&times;</b><span>committor-only underestimate at 500&nbsp;K</span></li>
+                </ul>
+              </div>
+              <div class="beat">
+                <h3 class="beat-label">Why it matters</h3>
+                <p>Kink migration controls dislocation mobility and plastic deformation in covalent crystals. Reaching 20,736 dimensions with localized 215-atom graph guidance demonstrates that path-reweighted importance sampling extends from point defects to extended crystal defects.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="strip reveal">
+            <div class="strip-head">
+              <h3 class="strip-title">Four competing kink channels</h3>
+              <div class="strip-aside">
+                <p class="strip-note">Share of the total rate at 1200&nbsp;K across left-kink and right-kink migration.</p>
+                <p class="meter-key" aria-hidden="true"><span class="k-is">Importance sampling</span><span>Brute force</span><span class="k-uw">Without path weights</span></p>
+              </div>
+            </div>
+            <ul class="cards kinks">
+              <li class="card">
+                <div class="card-pics">
+                  <a class="card-pic" href="../figs/accel_atomistic/kink_mech_M1_1400.jpg" data-gallery="kink"
+                     data-caption="Channel M1 (left-kink expansion): two core atoms (orange) switch covalent bonds to advance the left kink by one lattice spacing (-b), widening the kink pair.">
+                    <img src="../figs/accel_atomistic/kink_mech_M1_700.jpg" width="630" height="700" loading="lazy" decoding="async" alt="Left-kink expansion M1 on the silicon glide plane showing moving atoms, new bonds, and shifted dislocation core">
+                  </a>
+                </div>
+                <div class="card-body">
+                  <p class="card-title"><small><i>M</i><sub>1</sub> &middot; left kink (&minus;<i>b</i>)</small>Left-kink expansion</p>
+                  <p class="card-text">Dominant channel; grows from 38.7% at 1200&nbsp;K to 67.0% at 500&nbsp;K.</p>
+                  <div class="meter" aria-hidden="true"><span style="--v: 0.3871;"></span><i style="--at: 0.3888;"></i><i class="uw" style="--at: 0.3837;"></i></div>
+                  <p class="meter-text"><b>0.3871</b> <span class="mt">&middot; brute&nbsp;force&nbsp;0.3888</span> <span class="mt">&middot; unweighted&nbsp;0.3837</span></p>
+                </div>
+              </li>
+              <li class="card">
+                <div class="card-pics">
+                  <a class="card-pic" href="../figs/accel_atomistic/kink_mech_M2_1400.jpg" data-gallery="kink"
+                     data-caption="Channel M2 (left-kink contraction): two core atoms switch covalent bonds to move the left kink inward (+b), narrowing the kink pair.">
+                    <img src="../figs/accel_atomistic/kink_mech_M2_700.jpg" width="630" height="700" loading="lazy" decoding="async" alt="Left-kink contraction M2 on the silicon glide plane showing moving atoms, new bonds, and shifted dislocation core">
+                  </a>
+                </div>
+                <div class="card-body">
+                  <p class="card-title"><small><i>M</i><sub>2</sub> &middot; left kink (+<i>b</i>)</small>Left-kink contraction</p>
+                  <p class="card-text">Second-largest channel; carries 32.0% at 1200&nbsp;K and 33.0% at 500&nbsp;K.</p>
+                  <div class="meter" aria-hidden="true"><span style="--v: 0.3197;"></span><i style="--at: 0.3161;"></i><i class="uw" style="--at: 0.3299;"></i></div>
+                  <p class="meter-text"><b>0.3197</b> <span class="mt">&middot; brute&nbsp;force&nbsp;0.3161</span> <span class="mt">&middot; unweighted&nbsp;0.3299</span></p>
+                </div>
+              </li>
+              <li class="card">
+                <div class="card-pics">
+                  <a class="card-pic" href="../figs/accel_atomistic/kink_mech_M3_1400.jpg" data-gallery="kink"
+                     data-caption="Channel M3 (right-kink expansion): bond switching shifts the right kink outward (+b), widening the kink pair across a higher barrier.">
+                    <img src="../figs/accel_atomistic/kink_mech_M3_700.jpg" width="630" height="700" loading="lazy" decoding="async" alt="Right-kink expansion M3 on the silicon glide plane showing moving atoms, new bonds, and shifted dislocation core">
+                  </a>
+                </div>
+                <div class="card-body">
+                  <p class="card-title"><small><i>M</i><sub>3</sub> &middot; right kink (+<i>b</i>)</small>Right-kink expansion</p>
+                  <p class="card-text">Higher-barrier channel; drops from 15.0% at 1200&nbsp;K to 6.1% at 900&nbsp;K.</p>
+                  <div class="meter" aria-hidden="true"><span style="--v: 0.1504;"></span><i style="--at: 0.1305;"></i><i class="uw" style="--at: 0.1479;"></i></div>
+                  <p class="meter-text"><b>0.1504</b> <span class="mt">&middot; brute&nbsp;force&nbsp;0.1305</span> <span class="mt">&middot; unweighted&nbsp;0.1479</span></p>
+                </div>
+              </li>
+              <li class="card">
+                <div class="card-pics">
+                  <a class="card-pic" href="../figs/accel_atomistic/kink_mech_M4_1400.jpg" data-gallery="kink"
+                     data-caption="Channel M4 (right-kink contraction): bond switching shifts the right kink inward (-b), narrowing the kink pair across a higher barrier.">
+                    <img src="../figs/accel_atomistic/kink_mech_M4_700.jpg" width="630" height="700" loading="lazy" decoding="async" alt="Right-kink contraction M4 on the silicon glide plane showing moving atoms, new bonds, and shifted dislocation core">
+                  </a>
+                </div>
+                <div class="card-body">
+                  <p class="card-title"><small><i>M</i><sub>4</sub> &middot; right kink (&minus;<i>b</i>)</small>Right-kink contraction</p>
+                  <p class="card-text">Higher-barrier channel; drops from 14.0% at 1200&nbsp;K to 5.0% at 900&nbsp;K.</p>
+                  <div class="meter" aria-hidden="true"><span style="--v: 0.1403;"></span><i style="--at: 0.1585;"></i><i class="uw" style="--at: 0.1361;"></i></div>
+                  <p class="meter-text"><b>0.1403</b> <span class="mt">&middot; brute&nbsp;force&nbsp;0.1585</span> <span class="mt">&middot; unweighted&nbsp;0.1361</span></p>
+                </div>
+              </li>
+            </ul>
+            <p class="strip-foot">As temperature decreases from 1200 to 500&nbsp;K, the higher-barrier right-kink channels (<b><i>M</i><sub>3</sub></b>, <b><i>M</i><sub>4</sub></b>) freeze out from <b>29% to &lt;1%</b>, leaving left-kink migration (<b><i>M</i><sub>1</sub></b> and <b><i>M</i><sub>2</sub></b>) responsible for nearly the entire rate.</p>
+          </div>
+        </div>
+      </section>
+
       <!-- ============================== RESULTS ============================== -->
       <section class="results" id="results" aria-labelledby="results-title">
         <div class="wrap">
           <div class="reveal">
-            <p class="eyebrow">Reuse across temperature</p>
-            <h2 class="h2" id="results-title">Trained once, reused colder</h2>
-            <p class="lead">Each materials network was trained at the top of its temperature range (for Fe, after an initial training stage at 1600&nbsp;K) and then reused, unchanged, at the lower temperatures. With the path weights, the importance-sampled rates (red) follow the brute-force line. The committor-only estimate (gray) changes far too slowly with temperature; for Pt its error even changes sign.</p>
+            <p class="eyebrow">Across temperature and scale</p>
+            <h2 class="h2" id="results-title">Accurate rates from 387 to 20,736 dimensions</h2>
+            <p class="lead">For the Pt adatom (1000&ndash;700&nbsp;K) and Fe vacancy (800&ndash;500&nbsp;K), a single network trained at the top temperature is reused unchanged at colder temperatures; for the Si kink (1200&ndash;500&nbsp;K), the 1200&nbsp;K network warm-starts annealing to 900 and 500&nbsp;K. Across all three materials, path-reweighted importance sampling (red) tracks brute force and the low-temperature fits over orders of magnitude, while the committor-only estimate (No Sampling, gray) drifts off and even flips the sign of its error with temperature.</p>
           </div>
 
           <div class="plots">
             <figure class="plot reveal" style="--acc: 240, 128, 62;">
-              <div class="plot-head"><span><span class="dot" aria-hidden="true"></span>Pt adatom &middot; trained at 1000&nbsp;K</span></div>
+              <div class="plot-head"><span><span class="dot" aria-hidden="true"></span>Pt adatom &middot; <i>d</i> = 387</span></div>
               <a class="plot-img" href="../figs/accel_atomistic/adatom_arrhenius.png" data-gallery="results"
-                 data-caption="Pt adatom: transition rate against 1/T with the 1000&nbsp;K network reused at 900, 800 and 700&nbsp;K. Red circles: importance sampling (s.e.m. smaller than the symbols). Dotted line with bars: brute force, 95% confidence intervals. Gray diamonds: committor-only estimate (No Sampling), labeled No Reweighting in the legend.">
-                <img src="../figs/accel_atomistic/adatom_arrhenius_dark.png" width="1400" height="1400" loading="lazy" decoding="async" alt="Arrhenius plot for the Pt adatom: red importance-sampling points on the brute-force line from 1000 to 700&nbsp;K, gray committor-only points nearly flat">
+                 data-caption="Pt adatom: transition rate against 1/T with the 1000&nbsp;K network reused unchanged at 900, 800 and 700&nbsp;K. Red circles: importance sampling (s.e.m. smaller than the symbols). Dotted line with bars: brute force, 95% confidence intervals. Gray diamonds: committor-only estimate (No Sampling).">
+                <img src="../figs/accel_atomistic/adatom_arrhenius_dark.png" width="1400" height="1400" loading="lazy" decoding="async" alt="Arrhenius plot for the Pt adatom: red importance-sampling points on the brute-force line from 1000 to 700&nbsp;K, gray No Sampling points nearly flat">
                 <span class="plot-zoom" aria-hidden="true"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
               </a>
-              <figcaption><b>Red:</b> importance sampling (s.e.m. smaller than the symbols). <b>Dotted line and bars:</b> brute force with 95% confidence intervals. <b>Gray:</b> committor-only estimate (No Sampling; the legend says No Reweighting). The rate falls more than sevenfold from 1000 to 700&nbsp;K.</figcaption>
+              <figcaption><b>Red:</b> importance sampling. <b>Dotted line and bars:</b> brute force (95% CI). <b>Gray:</b> No Sampling. Trained at 1000&nbsp;K and reused unchanged down to 700&nbsp;K across a &gt;7&times; rate drop.</figcaption>
             </figure>
             <figure class="plot reveal d1" style="--acc: 222, 150, 118;">
-              <div class="plot-head"><span><span class="dot" aria-hidden="true"></span>Fe vacancy &middot; trained at 800&nbsp;K</span></div>
+              <div class="plot-head"><span><span class="dot" aria-hidden="true"></span>Fe vacancy &middot; <i>d</i> = 2055</span></div>
               <a class="plot-img" href="../figs/accel_atomistic/vacancy_arrhenius.png" data-gallery="results"
-                 data-caption="Fe vacancy: transition rate against 1/T with the 800&nbsp;K network reused at 700, 600 and 500&nbsp;K. Red circles: importance sampling (s.e.m. smaller than the symbols). Black triangles: brute force (not available at 500&nbsp;K). Gray diamonds: committor-only estimate (No Sampling). Dashed line: Arrhenius fit to the brute-force rates.">
-                <img src="../figs/accel_atomistic/vacancy_arrhenius_dark.png" width="1399" height="1400" loading="lazy" decoding="async" alt="Arrhenius plot for the Fe vacancy: red importance-sampling points on the brute-force triangles and the dashed Arrhenius fit from 800 to 500&nbsp;K, gray points below and then above">
+                 data-caption="Fe vacancy: transition rate against 1/T with the 800&nbsp;K network reused unchanged at 700, 600 and 500&nbsp;K. Red circles: importance sampling (s.e.m. smaller than the symbols). Black triangles: brute force (not available at 500&nbsp;K). Gray diamonds: committor-only estimate (No Sampling). Dashed line: Arrhenius fit to the brute-force rates.">
+                <img src="../figs/accel_atomistic/vacancy_arrhenius_dark.png" width="1399" height="1400" loading="lazy" decoding="async" alt="Arrhenius plot for the Fe vacancy: red importance-sampling points on the brute-force triangles and dashed Arrhenius fit from 800 to 500&nbsp;K, gray points below and then above">
                 <span class="plot-zoom" aria-hidden="true"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
               </a>
-              <figcaption><b>Red:</b> importance sampling (s.e.m. smaller than the symbols). <b>White triangles:</b> brute force, not available at 500&nbsp;K. <b>Gray:</b> committor-only estimate (No Sampling). <b>Dashed:</b> Arrhenius fit to the brute-force rates, which the 500&nbsp;K estimate matches to within 2%.</figcaption>
+              <figcaption><b>Red:</b> importance sampling. <b>White triangles:</b> brute force (unavailable at 500&nbsp;K). <b>Gray:</b> No Sampling. <b>Dashed:</b> Arrhenius fit, matched within 2% at 500&nbsp;K across a 189&times; drop.</figcaption>
+            </figure>
+            <figure class="plot reveal d2" style="--acc: 112, 166, 206;">
+              <div class="plot-head"><span><span class="dot" aria-hidden="true"></span>Si kink &middot; <i>d</i> = 20736</span></div>
+              <a class="plot-img" href="../figs/accel_atomistic/kink_arrhenius.png" data-gallery="results"
+                 data-caption="Si kink migration: transition rate against 1/T at 1200, 900 and 500&nbsp;K. Red circles: importance sampling with s.e.m. bars. Black triangles: brute force (unavailable at 500&nbsp;K). Gray diamonds: committor-only estimate (No Sampling). Dashed line with shaded band: per-channel non-Arrhenius fit to 600–1200&nbsp;K brute-force data.">
+                <img src="../figs/accel_atomistic/kink_arrhenius_dark.png" width="1400" height="1400" loading="lazy" decoding="async" alt="Arrhenius plot for silicon kink migration: red importance-sampling points matching brute force at 1200 and 900&nbsp;K and the non-Arrhenius fit at 500&nbsp;K, gray No Sampling points above at 1200 and 900&nbsp;K and far below at 500&nbsp;K">
+                <span class="plot-zoom" aria-hidden="true"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
+              </a>
+              <figcaption><b>Red:</b> importance sampling. <b>White triangles:</b> brute force (unavailable at 500&nbsp;K). <b>Gray:</b> No Sampling. <b>Dashed &amp; band:</b> non-Arrhenius fit, matched within 2% across a 450&times; drop.</figcaption>
             </figure>
           </div>
 
           <ul class="verdicts">
-            <li class="verdict reveal"><b>&gt;7&times;</b><span>drop in the Pt rate from 1000 to 700&nbsp;K, tracked with no retraining</span></li>
-            <li class="verdict reveal d1"><b>&le;3%</b><span>gap to brute force for the Fe vacancy from 800 down to 600&nbsp;K, one network throughout</span></li>
-            <li class="verdict reveal d2"><b>3.6&times;</b><span>committor-only overestimate for Pt at 700&nbsp;K, after underestimating by more than 2&times; at 1000&nbsp;K</span></li>
+            <li class="verdict reveal"><b>&gt;7&times;</b><span>drop in the Pt adatom rate (1000&ndash;700&nbsp;K), tracked with zero retraining while No Sampling flips from &gt;2&times; low to 3.6&times; high</span></li>
+            <li class="verdict reveal d1"><b>189&times;</b><span>drop in the Fe vacancy rate (800&ndash;500&nbsp;K) with one network throughout, staying within 3% of brute force and 2% of Arrhenius</span></li>
+            <li class="verdict reveal d2"><b>450&times;</b><span>drop in the Si kink rate (1200&ndash;500&nbsp;K) in <i>d</i>&nbsp;=&nbsp;20,736, within 1% of brute force at 1200&nbsp;K and 2% of the non-Arrhenius fit at 500&nbsp;K</span></li>
           </ul>
 
-          <p class="fineprint">All rates here are for overdamped Langevin dynamics with friction &gamma;&nbsp;=&nbsp;10&nbsp;ps<sup>&minus;1</sup>, used for both importance sampling and brute force. Their prefactors differ from those of inertial molecular dynamics, so they are not experimental diffusion rates.</p>
+          <p class="fineprint">All rates here are for overdamped Langevin dynamics with friction &gamma;&nbsp;=&nbsp;10&nbsp;ps<sup>&minus;1</sup>, used for both importance sampling and brute force. Their prefactors differ from those of inertial molecular dynamics, so they are not experimental diffusion or kink-velocity rates.</p>
         </div>
       </section>
 
@@ -2275,10 +2511,18 @@
         <div class="wrap">
           <div class="reveal">
             <p class="eyebrow">Keep exploring</p>
-            <h2 class="h2" id="closing-title">The methods behind the pictures</h2>
+            <h2 class="h2" id="closing-title">Crystalline animations and underlying theory</h2>
           </div>
           <ul class="links">
             <li class="reveal">
+              <a class="link-card" href="accel_crystals.html">
+                <span class="link-icon" aria-hidden="true"><i class="fa-solid fa-cubes"></i></span>
+                <h3>Accelerated Crystalline Materials</h3>
+                <p>Configuration galleries and all nine sub-step reactive trajectory animations for Pt(001) adatom diffusion, bcc Fe vacancy migration, and Si kink migration.</p>
+                <span class="link-go">Watch the crystal animations <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+              </a>
+            </li>
+            <li class="reveal d1">
               <a class="link-card" href="accel_langevin.html">
                 <span class="link-icon" aria-hidden="true"><i class="fa-solid fa-route"></i></span>
                 <h3>Accelerated Langevin Dynamics</h3>
@@ -2286,7 +2530,7 @@
                 <span class="link-go">Read the method <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
               </a>
             </li>
-            <li class="reveal d1">
+            <li class="reveal d2">
               <a class="link-card" href="accel_mcmc.html">
                 <span class="link-icon" aria-hidden="true"><i class="fa-solid fa-dice"></i></span>
                 <h3>Accelerated MCMC</h3>
@@ -2294,7 +2538,7 @@
                 <span class="link-go">See the MCMC work <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
               </a>
             </li>
-            <li class="reveal d2">
+            <li class="reveal d3">
               <a class="link-card" href="claude_hackathon.html">
                 <span class="link-icon" aria-hidden="true"><i class="fa-solid fa-robot"></i></span>
                 <h3>Agent-Guided Variance Reduction</h3>
@@ -2306,7 +2550,7 @@
 
           <div class="status-box reveal">
             <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-            <p><b>Where these results appear.</b> The LJ7 results are in the posted preprint, Kim &amp; Cai, ChemRxiv (2026): <a href="../docs/importance_sampling_langevin.pdf" target="_blank" rel="noopener noreferrer">PDF</a> &middot; <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15000772" target="_blank" rel="noopener noreferrer">ChemRxiv</a>. The Pt adatom and Fe vacancy results come from a revised manuscript in preparation and are not in the posted version.</p>
+            <p><b>Where these results appear.</b> The LJ7 results are in the posted preprint, Kim &amp; Cai, ChemRxiv (2026): <a href="../docs/importance_sampling_langevin.pdf" target="_blank" rel="noopener noreferrer">PDF</a> &middot; <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15000772" target="_blank" rel="noopener noreferrer">ChemRxiv</a>. The Pt adatom, Fe vacancy, and Si kink results come from a revised manuscript in preparation and are not in the posted version.</p>
           </div>
         </div>
       </section>
@@ -2404,7 +2648,7 @@
           if (e.isIntersecting) setActive(e.target.id === 'idea' ? '' : e.target.id);
         });
       }, { rootMargin: '-42% 0px -52% 0px' });
-      ['idea', 'lj7', 'adatom', 'vacancy', 'results'].forEach(function (id) {
+      ['idea', 'lj7', 'adatom', 'vacancy', 'kink', 'results'].forEach(function (id) {
         var s = doc.getElementById(id);
         if (s) spyIO.observe(s);
       });

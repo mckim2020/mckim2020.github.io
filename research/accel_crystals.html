@@ -1,0 +1,2762 @@
+<!DOCTYPE html>
+<!--
+  Accelerated Crystalline Materials: configuration galleries and sub-step reactive
+  trajectory animations for neural-network importance sampling of overdamped Langevin
+  dynamics across three crystalline defect systems:
+    01. Pt(001) adatom surface diffusion (d = 387; 4 mechanisms: Md, Mte, Mth, Mj)
+    02. BCC alpha-Fe vacancy migration (d = 2055; 8 symmetric <111> channels)
+    03. Si 30-deg partial dislocation kink migration (d = 20736; 4 channels: M1-M4)
+
+  Shared visual language with accel_atomistic.html, accel_langevin.html, accel_mcmc.html,
+  and claude_hackathon.html. All configuration renders and Arrhenius plots are shared from
+  ../figs/accel_atomistic/ and all 9 compressed H.264 MP4 animations (<= 720 px, +faststart,
+  no audio) + JPEG posters live in ../figs/accel_crystals/.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Accelerated Crystalline Materials - Myung Chul Kim</title>
+  <meta name="description" content="Configuration galleries and reactive trajectory animations of descriptor-free importance sampling for crystalline defect kinetics: Pt(001) adatom diffusion, bcc Fe vacancy migration, and Si kink migration.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>document.documentElement.className += ' js';</script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: #ffffff;
+      color: #333333;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      background: #8C1515;
+      padding: 20px 0;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 50px;
+    }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-weight: 600;
+      font-size: 24px;
+      position: relative;
+      padding: 8px 0;
+      transition: all 0.3s ease;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 3px;
+      background: white;
+      transition: all 0.3s ease;
+      transform: translateX(-50%);
+    }
+
+    .nav-links a:hover::after { width: 100%; }
+    .nav-links a:hover {
+      transform: translateY(-2px);
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+    }
+    .nav-links a.active {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 8px 16px;
+      border-radius: 20px;
+    }
+
+    @media (max-width: 820px) {
+      .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px 18px;
+      }
+      .nav-links a { font-size: 19px; }
+    }
+
+    /* =====================================================================
+       Showcase page (sibling of accel_atomistic.html)
+       ===================================================================== */
+    :root {
+      --cardinal: #8C1515;
+      --cardinal-bright: #B1040E;
+      --rose: #ff9d97;
+      --ink: #0c0a0e;
+      --text-strong: #1e1a1f;
+      --muted: #5d575e;
+      --line: #ebe4df;
+      --warm: #faf7f4;
+      --sans: 'Source Sans 3', 'Helvetica Neue', Arial, sans-serif;
+      --serif: 'Source Serif 4', Georgia, serif;
+      --garamond: 'EB Garamond', Georgia, serif;
+      --ease: cubic-bezier(.2, .7, .2, 1);
+      /* per-crystal accents, as r, g, b */
+      --pt: 206, 96, 38;
+      --pt-deep: 164, 68, 24;
+      --fe: 150, 96, 76;
+      --fe-deep: 118, 74, 58;
+      --si: 68, 108, 140;
+      --si-deep: 48, 80, 108;
+    }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+    html.lb-open { overflow: hidden; }
+
+    .sc, .sc *, .sc *::before, .sc *::after { box-sizing: border-box; }
+    .sc img, .sc video { max-width: 100%; }
+    .sc [hidden] { display: none !important; }
+
+    .wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .sc a:focus-visible,
+    .sc button:focus-visible {
+      outline: 3px solid var(--cardinal);
+      outline-offset: 3px;
+      border-radius: 12px;
+    }
+    .hero a:focus-visible, .hero button:focus-visible,
+    .results a:focus-visible, .results button:focus-visible,
+    .lb button:focus-visible {
+      outline-color: #ffb8b2;
+    }
+
+    .eyebrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 14px;
+      font: 700 0.78rem/1.2 var(--sans);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--cardinal);
+    }
+
+    .h2 {
+      margin: 0 0 18px;
+      font: 700 clamp(1.9rem, 1.25rem + 2vw, 2.75rem)/1.1 var(--serif);
+      letter-spacing: -0.012em;
+      color: var(--text-strong);
+    }
+
+    .lead {
+      margin: 0;
+      font: 400 1.1rem/1.68 var(--serif);
+      color: #3a353b;
+    }
+
+    /* ------------------------------ Hero ------------------------------ */
+    .hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: clamp(460px, calc(100vh - 127px), 830px);
+      min-height: clamp(460px, calc(100svh - 127px), 830px);
+      color: #ffffff;
+      background:
+        radial-gradient(60% 75% at 88% 16%, rgba(177, 4, 14, 0.50), rgba(177, 4, 14, 0) 70%),
+        radial-gradient(55% 65% at 4% 108%, rgba(68, 108, 140, 0.42), rgba(68, 108, 140, 0) 70%),
+        linear-gradient(180deg, #120e16 0%, var(--ink) 100%);
+    }
+
+    .hero-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hero-shade {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(420px circle at var(--mx, 70%) var(--my, 40%), rgba(255, 130, 110, 0.10), rgba(255, 130, 110, 0) 70%),
+        linear-gradient(90deg, rgba(12, 10, 14, 0.84) 0%, rgba(12, 10, 14, 0.52) 38%, rgba(12, 10, 14, 0) 68%),
+        linear-gradient(180deg, rgba(12, 10, 14, 0) 72%, rgba(12, 10, 14, 0.78) 100%);
+    }
+
+    .hero-inner {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 84px 24px 36px;
+    }
+
+    .hero-kicker {
+      margin: 0 0 20px;
+      font: 700 0.8rem/1.3 var(--sans);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--rose);
+    }
+
+    .hero-title {
+      margin: 0 0 22px;
+      font: 700 clamp(2.5rem, 1.1rem + 4.9vw, 5.05rem)/1.02 var(--serif);
+      letter-spacing: -0.018em;
+      text-shadow: 0 2px 30px rgba(0, 0, 0, 0.45);
+    }
+    .hero-title span { display: block; }
+    .hero-title .t2 {
+      padding-bottom: 0.06em;
+      color: #ff938c;
+      background: linear-gradient(92deg, #ffe1dc 0%, #ff9f98 40%, #ff5f55 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: none;
+    }
+
+    .hero-sub {
+      max-width: 56ch;
+      margin: 0 0 14px;
+      font: 400 clamp(1.22rem, 1.0rem + 0.72vw, 1.56rem)/1.38 var(--garamond);
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .hero-authors {
+      margin: 0 0 40px;
+      font: 400 0.95rem/1.45 var(--sans);
+      letter-spacing: 0.01em;
+      color: rgba(255, 255, 255, 0.64);
+    }
+    .hero-authors a {
+      color: #ffd0cb;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255, 208, 203, 0.4);
+      white-space: nowrap;
+    }
+    .hero-authors a:hover { border-bottom-color: currentColor; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 860px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .stat {
+      position: relative;
+      display: block;
+      height: 100%;
+      padding: 16px 18px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 18px;
+      color: #ffffff;
+      text-decoration: none;
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.035)),
+        rgba(12, 10, 14, 0.56);
+      transition: transform 0.4s var(--ease), border-color 0.4s, box-shadow 0.4s, background 0.4s;
+    }
+    .stat:hover {
+      transform: translateY(-5px);
+      border-color: rgba(255, 157, 151, 0.6);
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05)),
+        rgba(12, 10, 14, 0.56);
+      box-shadow: 0 22px 44px -20px rgba(255, 80, 70, 0.55);
+    }
+    .stat-top {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font: 700 0.76rem/1 var(--sans);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.80);
+    }
+    .stat-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgb(var(--acc));
+      box-shadow: 0 0 14px rgba(var(--acc), 0.95);
+    }
+    .stat-value {
+      display: block;
+      margin: 14px 0 6px;
+      font: 600 clamp(1.95rem, 1.2rem + 1.9vw, 2.8rem)/1 var(--sans);
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
+    .stat-d {
+      margin-right: 8px;
+      font: 400 0.46em/1 var(--serif);
+      letter-spacing: 0.02em;
+      color: rgba(255, 255, 255, 0.72);
+      vertical-align: 0.18em;
+    }
+    .stat-d i { font-style: italic; }
+    .stat-label {
+      display: block;
+      font: 400 0.92rem/1.35 var(--sans);
+      color: rgba(255, 255, 255, 0.76);
+    }
+    .stat-go {
+      position: absolute;
+      top: 15px;
+      right: 16px;
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.45);
+      transition: transform 0.3s var(--ease), color 0.3s;
+    }
+    .stat:hover .stat-go { transform: translateY(3px); color: #ffffff; }
+
+    .hero-foot {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px 24px;
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px 22px;
+      font: 400 0.8rem/1.4 var(--sans);
+      color: rgba(255, 255, 255, 0.6);
+    }
+    .scroll-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font: 700 0.72rem/1 var(--sans);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.78);
+      text-decoration: none;
+    }
+    .scroll-cue .chev {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      animation: bob 2.4s ease-in-out infinite;
+    }
+    .hero-note {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: right;
+    }
+    .hero-toggle {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      font: 700 0.72rem/1 var(--sans);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      transition: background 0.25s;
+    }
+    .hero-toggle:hover { background: rgba(255, 255, 255, 0.16); }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(5px); }
+    }
+
+    /* --------------------------- Switcher --------------------------- */
+    .switcher-sentinel { height: 1px; margin-top: -1px; }
+    .switcher {
+      display: block;
+      position: -webkit-sticky;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.88);
+      -webkit-backdrop-filter: saturate(1.4) blur(14px);
+      backdrop-filter: saturate(1.4) blur(14px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+      transition: box-shadow 0.3s;
+    }
+    .switcher.stuck { box-shadow: 0 12px 30px -20px rgba(0, 0, 0, 0.45); }
+    .switcher-inner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 10px 24px;
+    }
+    .switcher-title {
+      display: grid;
+      align-items: center;
+      min-width: 0;
+      margin-right: auto;
+    }
+    .switcher-title > span {
+      grid-area: 1 / 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      transition: opacity 0.3s, transform 0.3s var(--ease);
+    }
+    .st-rest {
+      font: 700 0.72rem/1.2 var(--sans);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #8a8187;
+    }
+    .st-stuck {
+      font: 600 1.02rem/1.2 var(--serif);
+      color: var(--text-strong);
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    .switcher.stuck .st-rest { opacity: 0; transform: translateY(-6px); }
+    .switcher.stuck .st-stuck { opacity: 1; transform: none; }
+    .pills {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font: 600 0.93rem/1 var(--sans);
+      color: #3b3539;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+    }
+    .pill:hover { color: var(--cardinal); background: rgba(140, 21, 21, 0.06); }
+    .pill.is-active {
+      color: #ffffff;
+      background: var(--cardinal);
+      box-shadow: 0 8px 18px -10px rgba(140, 21, 21, 0.9);
+    }
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgb(var(--acc));
+    }
+    .pill.is-active .pill-dot { background: #ffffff; }
+
+    /* ----------------------------- Intro ----------------------------- */
+    .intro { padding: 84px 0 78px; background: #ffffff; }
+    .intro-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr);
+      gap: 52px;
+      align-items: start;
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .step {
+      position: relative;
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr);
+      column-gap: 20px;
+      align-items: start;
+      padding: 18px 54px 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(180deg, #ffffff, #fbf8f6);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 20px 44px -32px rgba(140, 21, 21, 0.36);
+      transition: transform 0.4s var(--ease), box-shadow 0.4s;
+    }
+    .step:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 28px 54px -30px rgba(140, 21, 21, 0.46);
+    }
+    .step-icon {
+      grid-row: span 2;
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--cardinal-bright), var(--cardinal));
+      box-shadow: 0 12px 22px -12px rgba(140, 21, 21, 0.95);
+    }
+    .step-n {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      font: 700 0.8rem/1 var(--sans);
+      letter-spacing: 0.1em;
+      color: #b9adad;
+    }
+    .step h3 {
+      margin: 1px 0 5px;
+      font: 700 1.15rem/1.2 var(--serif);
+      color: var(--text-strong);
+    }
+    .step p {
+      margin: 0;
+      font: 400 0.94rem/1.55 var(--sans);
+      color: #4a444b;
+    }
+
+    /* ---------------------------- Systems ---------------------------- */
+    .system {
+      position: relative;
+      overflow: hidden;
+      padding: 96px 0 96px;
+      background: #ffffff;
+    }
+    .system.tint { background: var(--warm); }
+    .system.tint::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(140, 21, 21, 0.075) 1.2px, transparent 1.4px);
+      background-size: 22px 22px;
+      -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+      mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+    }
+    .system .wrap { position: relative; z-index: 1; }
+    .blob {
+      position: absolute;
+      z-index: 0;
+      width: 640px;
+      height: 640px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(var(--acc), 0.18), rgba(var(--acc), 0) 66%);
+    }
+
+    .sys-head {
+      display: flex;
+      align-items: flex-end;
+      gap: 26px;
+      margin-bottom: 36px;
+    }
+    .sys-num {
+      flex: none;
+      font: 700 clamp(4.2rem, 2.2rem + 6vw, 7.6rem)/0.8 var(--serif);
+      letter-spacing: -0.04em;
+      color: transparent;
+      -webkit-text-stroke: 1.6px rgba(var(--acc), 0.6);
+      user-select: none;
+    }
+    .sys-title {
+      margin: 0 0 14px;
+      font: 700 clamp(2rem, 1.2rem + 2.6vw, 3.05rem)/1.06 var(--serif);
+      letter-spacing: -0.014em;
+      color: var(--text-strong);
+    }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border: 1px solid #ecd49a;
+      border-radius: 999px;
+      font: 600 0.72rem/1.2 var(--sans);
+      letter-spacing: 0.04em;
+      text-transform: none;
+      color: #5c4a14;
+      background: #fcf3da;
+    }
+    .specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .specs li {
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font: 600 0.86rem/1 var(--sans);
+      color: #463f45;
+      background: #ffffff;
+    }
+    .specs li.key {
+      border-color: transparent;
+      color: #ffffff;
+      background: rgb(var(--acc-deep));
+      box-shadow: 0 8px 18px -10px rgba(var(--acc), 0.9);
+    }
+
+    /* Narrative + metrics header row */
+    .brief-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.95fr);
+      gap: 40px;
+      align-items: start;
+      margin-bottom: 48px;
+    }
+    .brief-prose p {
+      margin: 0;
+      font: 400 1.05rem/1.7 var(--serif);
+      color: #2f2a30;
+    }
+    .brief-prose p + p { margin-top: 16px; }
+
+    .chips-stack {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 11px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .chip {
+      position: relative;
+      overflow: hidden;
+      padding: 14px 16px 14px 18px;
+      border: 1px solid rgba(var(--acc), 0.24);
+      border-radius: 16px;
+      background: #ffffff;
+      box-shadow: 0 16px 30px -26px rgba(var(--acc), 0.95);
+      transition: transform 0.35s var(--ease);
+    }
+    .chip:hover { transform: translateY(-2px); }
+    .chip::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 4px;
+      background: linear-gradient(180deg, rgb(var(--acc)), rgba(var(--acc), 0.45));
+    }
+    .chip b {
+      display: block;
+      margin-bottom: 5px;
+      font: 700 1.38rem/1.1 var(--sans);
+      letter-spacing: -0.01em;
+      color: var(--text-strong);
+    }
+    .chip span {
+      display: block;
+      font: 400 0.86rem/1.4 var(--sans);
+      color: var(--muted);
+    }
+
+    /* Subsection blocks inside each crystal system */
+    .block { margin-top: 52px; }
+    .block:first-of-type { margin-top: 0; }
+    .block-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 24px;
+      margin-bottom: 20px;
+    }
+    .block-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0;
+      font: 700 1.48rem/1.2 var(--serif);
+      color: var(--text-strong);
+    }
+    .block-title::before {
+      content: '';
+      width: 24px;
+      height: 2.5px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--cardinal), rgb(var(--acc)));
+    }
+    .block-note {
+      margin: 0;
+      font: 400 0.9rem/1.5 var(--sans);
+      color: var(--muted);
+    }
+
+    /* Configuration gallery (3 cards) */
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .config-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 20px 40px -34px rgba(0, 0, 0, 0.45);
+      transition: transform 0.4s var(--ease), box-shadow 0.4s;
+    }
+    .config-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 28px 48px -30px rgba(var(--acc), 0.65);
+    }
+    .config-pic {
+      position: relative;
+      display: block;
+      overflow: hidden;
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+    }
+    .config-pic img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 12px;
+      transition: transform 0.7s var(--ease);
+    }
+    .config-pic:hover img { transform: scale(1.045); }
+    .config-zoom {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 0.76rem;
+      color: var(--cardinal);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.3s, transform 0.3s var(--ease);
+    }
+    .config-pic:hover .config-zoom,
+    .config-pic:focus-visible .config-zoom { opacity: 1; transform: none; }
+    @media (hover: none) { .config-zoom { opacity: 0.88; transform: none; } }
+
+    .config-body {
+      padding: 15px 18px 17px;
+      border-top: 1px solid var(--line);
+    }
+    .config-title {
+      margin: 0 0 6px;
+      font: 700 0.98rem/1.25 var(--sans);
+      color: var(--text-strong);
+    }
+    .config-title span {
+      display: inline-block;
+      margin-right: 7px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font: 700 0.74rem/1.2 var(--sans);
+      color: #ffffff;
+      background: rgb(var(--acc-deep));
+      vertical-align: 1px;
+    }
+    .config-text {
+      margin: 0;
+      font: 400 0.87rem/1.48 var(--sans);
+      color: #4d474e;
+    }
+
+    /* Animation grids (2x2 for 4-channel systems, featured 2-col for vacancy) */
+    .anim-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .anim-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 26px 52px -36px rgba(var(--acc), 0.55);
+      transition: transform 0.4s var(--ease), box-shadow 0.4s;
+    }
+    .anim-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 32px 60px -32px rgba(var(--acc), 0.7);
+    }
+    .anim-stage {
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      aspect-ratio: var(--ar, 1 / 1);
+    }
+    .anim-media {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #ffffff;
+    }
+    .js .anim-poster, html:not(.js) .anim-video { display: none; }
+
+    .anim-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--line);
+      background: #fcfaf8;
+    }
+    .live {
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgb(var(--acc));
+      opacity: 0.45;
+    }
+    .anim-card.is-playing .live {
+      opacity: 1;
+      animation: pulse 2.2s ease-out infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(var(--acc), 0.55); }
+      70%, 100% { box-shadow: 0 0 0 9px rgba(var(--acc), 0); }
+    }
+
+    .badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 4;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font: 700 0.68rem/1 var(--sans);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--cardinal-bright), var(--cardinal));
+      box-shadow: 0 8px 18px -8px rgba(140, 21, 21, 0.9);
+    }
+
+    .anim-progress {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font: 700 0.72rem/1 var(--sans);
+      letter-spacing: 0.08em;
+      color: #5d575e;
+    }
+    .sp-track {
+      position: relative;
+      flex: 1;
+      height: 4px;
+      overflow: hidden;
+      border-radius: 4px;
+      background: rgba(var(--acc), 0.18);
+    }
+    .sp-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0;
+      border-radius: 4px;
+      background: linear-gradient(90deg, rgba(var(--acc), 0.6), rgb(var(--acc)));
+    }
+
+    .anim-ctrls {
+      flex: none;
+      display: flex;
+      gap: 7px;
+    }
+    .stage-btn {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 1px solid rgba(0, 0, 0, 0.10);
+      border-radius: 50%;
+      font-size: 0.8rem;
+      color: #2b262c;
+      text-decoration: none;
+      background: #ffffff;
+      box-shadow: 0 4px 12px -8px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: transform 0.2s var(--ease), background 0.2s, border-color 0.2s;
+    }
+    .stage-btn:hover { transform: scale(1.07); border-color: rgba(var(--acc), 0.5); }
+
+    .lc,
+    .stat-top .lc,
+    .eyebrow .lc,
+    .plot-head i,
+    .anim-title small i,
+    .anim-title small sub,
+    .anim-title small sup,
+    .anim-title small .lc { text-transform: none; }
+
+    .anim-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 8px;
+      padding: 18px 20px 20px;
+      border-top: 1px solid var(--line);
+    }
+    .anim-title {
+      margin: 0;
+      font: 700 1.08rem/1.25 var(--serif);
+      color: var(--text-strong);
+    }
+    .anim-title small {
+      display: block;
+      margin-bottom: 4px;
+      font: 700 0.71rem/1 var(--sans);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgb(var(--acc-deep));
+    }
+    .anim-text {
+      margin: 0;
+      font: 400 0.91rem/1.52 var(--sans);
+      color: #4a444b;
+    }
+    .anim-meta {
+      margin: auto 0 0;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
+      font: 600 0.84rem/1.4 var(--sans);
+      color: var(--muted);
+    }
+    .anim-meta b { color: var(--text-strong); }
+
+    /* Featured vacancy animation + cubic symmetry card */
+    .vacancy-showcase {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+    .sym-panel {
+      display: flex;
+      flex-direction: column;
+      padding: 26px 26px 24px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 22px 44px -36px rgba(0, 0, 0, 0.45);
+    }
+    .sym-panel h4 {
+      margin: 0 0 6px;
+      font: 700 1.28rem/1.2 var(--serif);
+      color: var(--text-strong);
+    }
+    .sym-sub {
+      margin: 0 0 20px;
+      font: 400 0.9rem/1.5 var(--sans);
+      color: var(--muted);
+    }
+    .sym-bars {
+      position: relative;
+      display: grid;
+      gap: 11px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .sym-row {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) 54px;
+      align-items: center;
+      gap: 12px;
+      font: 600 0.85rem/1 var(--sans);
+      color: var(--text-strong);
+    }
+    .sym-track {
+      position: relative;
+      height: 10px;
+      border-radius: 6px;
+      background: rgba(var(--acc), 0.13);
+    }
+    .sym-fill {
+      display: block;
+      height: 100%;
+      width: calc(var(--v) / 0.16 * 100%);
+      border-radius: 6px;
+      background: linear-gradient(90deg, rgba(var(--acc), 0.65), rgb(var(--acc)));
+      transition: width 1.2s var(--ease) 0.2s;
+    }
+    .js .reveal:not(.in) .sym-fill { width: 0; }
+    .sym-ref {
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      left: calc(0.125 / 0.16 * 100%);
+      width: 2px;
+      background: var(--text-strong);
+      opacity: 0.7;
+    }
+    .sym-val {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #463f46;
+    }
+    .sym-foot {
+      margin: auto 0 0;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      font: 400 0.88rem/1.52 var(--sans);
+      color: #4a444b;
+    }
+    .sym-foot b { color: var(--text-strong); }
+
+    /* ---------------------------- Dark Kinetics Band ---------------------------- */
+    .results {
+      position: relative;
+      overflow: hidden;
+      padding: 100px 0 92px;
+      color: #ffffff;
+      background:
+        radial-gradient(55% 80% at 12% 0%, rgba(177, 4, 14, 0.38), rgba(177, 4, 14, 0) 70%),
+        radial-gradient(50% 70% at 96% 100%, rgba(68, 108, 140, 0.38), rgba(68, 108, 140, 0) 70%),
+        linear-gradient(180deg, #130d14, var(--ink));
+    }
+    .results::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1.1px, transparent 1.3px);
+      background-size: 26px 26px;
+      -webkit-mask-image: radial-gradient(70% 60% at 50% 40%, #000, transparent);
+      mask-image: radial-gradient(70% 60% at 50% 40%, #000, transparent);
+    }
+    .results .wrap { position: relative; }
+    .results .eyebrow { color: var(--rose); }
+    .results .h2 { color: #ffffff; }
+    .results .lead { max-width: 76ch; color: rgba(255, 255, 255, 0.84); }
+
+    .plots {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+      margin-top: 44px;
+    }
+    .plot {
+      margin: 0;
+      padding: 16px 16px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 22px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+      transition: transform 0.4s var(--ease), border-color 0.4s;
+    }
+    .plot:hover { transform: translateY(-4px); border-color: rgba(255, 157, 151, 0.45); }
+    .plot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 2px 4px 12px;
+      font: 700 0.78rem/1.2 var(--sans);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.88);
+    }
+    .plot-head .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      margin-right: 8px;
+      border-radius: 50%;
+      background: rgb(var(--acc));
+      box-shadow: 0 0 12px rgba(var(--acc), 0.9);
+    }
+    .plot-img {
+      position: relative;
+      display: block;
+      overflow: hidden;
+      padding: 6px 8px 2px 2px;
+      border-radius: 15px;
+      background:
+        radial-gradient(80% 70% at 55% 35%, rgba(var(--acc), 0.11), rgba(var(--acc), 0) 72%),
+        rgba(8, 6, 10, 0.5);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+    }
+    .plot-img img { display: block; width: 100%; height: auto; transition: transform 0.8s var(--ease); }
+    .plot-img:hover img { transform: scale(1.02); }
+    .plot-zoom {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 50%;
+      font-size: 0.74rem;
+      color: #ffffff;
+      background: rgba(12, 10, 14, 0.7);
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 0.3s, transform 0.3s var(--ease);
+    }
+    .plot-img:hover .plot-zoom,
+    .plot-img:focus-visible .plot-zoom { opacity: 1; transform: none; }
+    @media (hover: none) { .plot-zoom { opacity: 0.85; transform: none; } }
+    .plot figcaption {
+      margin: 14px 4px 0;
+      font: 400 0.88rem/1.52 var(--sans);
+      color: rgba(255, 255, 255, 0.76);
+    }
+    .plot figcaption b { color: #ffffff; }
+
+    .verdicts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 32px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .verdict {
+      padding: 18px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .verdict b {
+      display: block;
+      margin-bottom: 8px;
+      font: 700 1.75rem/1 var(--sans);
+      color: #ffffff;
+    }
+    .verdict span {
+      display: block;
+      font: 400 0.89rem/1.45 var(--sans);
+      color: rgba(255, 255, 255, 0.74);
+    }
+    .fineprint {
+      max-width: 92ch;
+      margin: 28px 0 0;
+      font: 400 0.84rem/1.55 var(--sans);
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    /* ---------------------------- Closing ---------------------------- */
+    .closing { padding: 88px 0 100px; background: var(--warm); }
+    .links {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin: 30px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .link-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+      padding: 24px 22px 22px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      color: inherit;
+      text-decoration: none;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 22px 44px -36px rgba(140, 21, 21, 0.45);
+      transition: transform 0.4s var(--ease), box-shadow 0.4s, border-color 0.4s;
+    }
+    .link-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(140, 21, 21, 0.3);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 30px 56px -34px rgba(140, 21, 21, 0.55);
+    }
+    .link-icon {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      color: var(--cardinal);
+      background: rgba(140, 21, 21, 0.08);
+    }
+    .link-card h3 {
+      margin: 4px 0 0;
+      font: 700 1.15rem/1.25 var(--serif);
+      color: var(--cardinal);
+    }
+    .link-card p {
+      margin: 0;
+      font: 400 0.93rem/1.52 var(--sans);
+      color: #4c464d;
+    }
+    .link-go {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 6px;
+      font: 700 0.86rem/1 var(--sans);
+      color: var(--cardinal);
+    }
+    .link-go i { transition: transform 0.3s var(--ease); }
+    .link-card:hover .link-go i { transform: translateX(4px); }
+
+    .status-box {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      margin-top: 26px;
+      padding: 20px 22px;
+      border: 1px dashed #d8cdc6;
+      border-radius: 18px;
+      background: #ffffff;
+    }
+    .status-box > i { margin-top: 3px; font-size: 1.05rem; color: var(--cardinal); }
+    .status-box p {
+      margin: 0;
+      font: 400 0.95rem/1.58 var(--sans);
+      color: #463f46;
+    }
+    .status-box a {
+      color: var(--cardinal);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(140, 21, 21, 0.35);
+    }
+    .status-box a:hover { border-bottom-color: var(--cardinal); }
+
+    .hero-kicker, .hero-title, .h2, .sys-title, .block-title { text-wrap: balance; }
+    .lead, .brief-prose p, .config-text, .anim-text, .plot figcaption { text-wrap: pretty; }
+
+    /* ---------------------------- Lightbox (images + videos) ---------------------------- */
+    .lb {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: grid;
+      place-items: center;
+      padding: 28px 84px;
+    }
+    .lb-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 7, 11, 0.92);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+    }
+    .lb-figure {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: min(1120px, 100%);
+      margin: 0;
+      animation: lbIn 0.35s var(--ease);
+    }
+    .lb-img, .lb-video {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: calc(100vh - 190px);
+      border-radius: 16px;
+      background: #ffffff;
+      box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.85);
+    }
+    .lb-cap {
+      max-width: 82ch;
+      margin: 16px 0 0;
+      font: 400 0.95rem/1.52 var(--sans);
+      text-align: center;
+      color: rgba(255, 255, 255, 0.88);
+    }
+    .lb-count {
+      margin-right: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--rose);
+    }
+    .lb-btn {
+      position: absolute;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 50px;
+      height: 50px;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 50%;
+      font-size: 1.1rem;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .lb-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .lb-close { top: 18px; right: 18px; }
+    .lb-prev { top: 50%; left: 18px; transform: translateY(-50%); }
+    .lb-next { top: 50%; right: 18px; transform: translateY(-50%); }
+    @keyframes lbIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* ------------------------ Reveal on scroll ------------------------ */
+    .js .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.85s var(--ease), transform 0.85s var(--ease);
+    }
+    .js .reveal.in { opacity: 1; transform: none; }
+    .js .reveal.now, .js .reveal.now .sym-fill { transition: none !important; }
+    .d1 { transition-delay: 0.08s !important; }
+    .d2 { transition-delay: 0.16s !important; }
+
+    /* --------------------------- Responsive --------------------------- */
+    @media (min-width: 561px) and (max-height: 860px) {
+      .hero-inner { padding-top: 48px; padding-bottom: 24px; }
+      .hero-kicker { margin-bottom: 14px; }
+      .hero-title { margin-bottom: 16px; }
+      .hero-authors { margin-bottom: 26px; }
+    }
+    @media (max-width: 980px) {
+      .plots { grid-template-columns: 1fr; max-width: 580px; }
+      .vacancy-showcase { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .intro-grid, .brief-grid { grid-template-columns: 1fr; gap: 30px; }
+      .config-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+      .links, .verdicts { grid-template-columns: 1fr; }
+      .switcher-title { display: none; }
+      .switcher-inner { justify-content: center; }
+    }
+    @media (max-width: 720px) {
+      .config-grid { grid-template-columns: 1fr; max-width: 520px; }
+      .anim-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .wrap { padding: 0 18px; }
+      .hero { min-height: 0; }
+      .hero-inner { padding: 54px 18px 28px; }
+      .hero-authors { margin-bottom: 28px; }
+      .stats { grid-template-columns: 1fr; gap: 10px; }
+      .stat { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 16px; padding: 13px 16px; }
+      .stat-top { grid-column: 1 / -1; }
+      .stat-value { margin: 10px 0 0; font-size: 1.95rem; }
+      .stat-label { margin-top: 10px; }
+      .hero-foot { flex-direction: column-reverse; align-items: flex-start; padding: 0 18px 20px; }
+      .hero-note { text-align: left; }
+      .switcher-inner { padding: 8px 10px; }
+      .pills { flex-wrap: wrap; justify-content: center; gap: 3px; }
+      .pill { gap: 6px; padding: 8px 11px; font-size: 0.86rem; }
+      .intro { padding: 66px 0 60px; }
+      .system { padding: 72px 0 72px; }
+      .sys-head { flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 26px; }
+      .sys-num { font-size: 4.4rem; }
+      .specs li { padding: 7px 11px; font-size: 0.82rem; }
+      .results { padding: 76px 0 72px; }
+      .closing { padding: 68px 0 78px; }
+      .lb { padding: 64px 12px 96px; }
+      .lb-img, .lb-video { max-height: calc(100vh - 260px); }
+      .lb-prev, .lb-next { top: auto; bottom: 22px; transform: none; }
+      .lb-prev { left: calc(50% - 62px); }
+      .lb-next { right: calc(50% - 62px); }
+      .lb-close { top: 12px; right: 12px; }
+    }
+    @media (max-width: 380px) {
+      .pill-dot { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .js .reveal { opacity: 1; transform: none; transition: none; }
+      .scroll-cue .chev, .live, .anim-card.is-playing .live { animation: none; }
+      .lb-figure { animation: none; }
+      .sc *, .sc *::before, .sc *::after { transition-duration: 0.01ms !important; }
+    }
+    @media print {
+      .js .reveal { opacity: 1 !important; transform: none !important; }
+      .switcher, .hero-foot, .anim-ctrls { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <div class="nav-links">
+          <a href="../">Home</a>
+          <a href="../#education">Education</a>
+          <a href="../#publications">Publications</a>
+          <a href="../#research" class="active">Research</a>
+          <a href="../#notes">Notes</a>
+          <a href="../#gallery">Adventures</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div class="sc">
+
+    <!-- ================================ HERO ================================ -->
+    <section class="hero" aria-labelledby="page-title">
+      <canvas class="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-shade" aria-hidden="true"></div>
+
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="hero-kicker">Applications &middot; Crystalline Defect Kinetics &middot; 387 to 20,736 Dimensions</p>
+          <h1 class="hero-title" id="page-title"><span class="t1">Accelerated Crystalline</span> <span class="t2">Materials</span></h1>
+          <p class="hero-sub">Atomic configurations and sub-step reactive trajectories across surface diffusion, bulk point-defect migration, and dislocation kink glide.</p>
+          <p class="hero-authors">Myung Chul (Michael) Kim and Wei Cai &middot; Department of Mechanical Engineering, Stanford University &middot; <a href="../docs/importance_sampling_langevin.pdf" target="_blank" rel="noopener noreferrer">Posted preprint (PDF)</a> &middot; <a href="accel_atomistic.html">Full atomistic showcase</a></p>
+        </div>
+
+        <ul class="stats" aria-label="The three crystalline systems">
+          <li>
+            <a class="stat" href="#adatom" style="--acc: 240, 128, 62;" aria-label="Pt adatom, 387 dimensions: surface diffusion on Pt(001). Jump to the section.">
+              <span class="stat-top"><span class="stat-dot"></span>Pt(001) Adatom</span>
+              <span class="stat-value"><span class="stat-d"><i>d</i> =</span><span class="count" data-to="387">387</span></span>
+              <span class="stat-label">Surface diffusion &middot; 4 mechanisms</span>
+              <i class="fa-solid fa-arrow-down stat-go" aria-hidden="true"></i>
+            </a>
+          </li>
+          <li>
+            <a class="stat" href="#vacancy" style="--acc: 222, 150, 118;" aria-label="BCC iron vacancy, 2055 dimensions: bulk migration along <111>. Jump to the section.">
+              <span class="stat-top"><span class="stat-dot"></span><span>BCC <span class="lc">&alpha;</span>-Fe Vacancy</span></span>
+              <span class="stat-value"><span class="stat-d"><i>d</i> =</span><span class="count" data-to="2055">2055</span></span>
+              <span class="stat-label">Bulk migration &middot; 8 &lang;111&rang; channels</span>
+              <i class="fa-solid fa-arrow-down stat-go" aria-hidden="true"></i>
+            </a>
+          </li>
+          <li>
+            <a class="stat" href="#kink" style="--acc: 112, 166, 206;" aria-label="Silicon kink, 20736 dimensions: kink migration on a 30-degree partial dislocation. Jump to the section.">
+              <span class="stat-top"><span class="stat-dot"></span>Si Dislocation Kink</span>
+              <span class="stat-value"><span class="stat-d"><i>d</i> =</span><span class="count" data-to="20736">20736</span></span>
+              <span class="stat-label">30&deg; partial glide &middot; 4 kink channels</span>
+              <i class="fa-solid fa-arrow-down stat-go" aria-hidden="true"></i>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="hero-foot">
+        <a class="scroll-cue" href="#overview"><span class="chev" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>Explore</a>
+        <div class="hero-note">
+          <span>Illustration: thermally activated defect hops on a crystalline lattice.</span>
+          <button class="hero-toggle" type="button" hidden><i class="fa-solid fa-pause" aria-hidden="true"></i><span>Pause</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ SWITCHER ============================ -->
+    <div class="switcher-sentinel" aria-hidden="true"></div>
+    <nav class="switcher" aria-label="Crystalline systems on this page">
+      <div class="switcher-inner">
+        <span class="switcher-title" aria-hidden="true"><span class="st-rest">On this page</span><span class="st-stuck">Accelerated Crystalline Materials</span></span>
+        <ul class="pills">
+          <li><a class="pill" href="#adatom" data-spy="adatom" style="--acc: var(--pt);"><span class="pill-dot"></span>Pt adatom</a></li>
+          <li><a class="pill" href="#vacancy" data-spy="vacancy" style="--acc: var(--fe);"><span class="pill-dot"></span>Fe vacancy</a></li>
+          <li><a class="pill" href="#kink" data-spy="kink" style="--acc: var(--si);"><span class="pill-dot"></span>Si kink</a></li>
+          <li><a class="pill" href="#kinetics" data-spy="kinetics" style="--acc: 140, 21, 21;"><span class="pill-dot"></span>Kinetics</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <main>
+
+      <!-- ============================ OVERVIEW ============================ -->
+      <section class="intro" id="overview" aria-labelledby="overview-title">
+        <div class="wrap intro-grid">
+          <div class="reveal">
+            <p class="eyebrow">Descriptor-free defect kinetics</p>
+            <h2 class="h2" id="overview-title">Rare transitions in crystalline solids</h2>
+            <p class="lead">In crystalline materials, adatom diffusion on surfaces, vacancy migration in the bulk, and kink migration along dislocations proceed through thermally activated transitions between metastable states that are rare on the time scale of atomic vibrations. We apply our importance sampling framework for overdamped Langevin dynamics to all three classes of crystal defects, spanning configuration spaces from 387 to 20,736 dimensions. Without prescribing collective variables or transition pathways a priori, the framework discovers competing atomic rearrangements and recovers accurate total rates and channel-specific fractions through path reweighting.</p>
+          </div>
+          <ol class="steps">
+            <li class="step reveal d1">
+              <span class="step-n" aria-hidden="true">01</span>
+              <span class="step-icon" aria-hidden="true"><i class="fa-solid fa-diagram-project"></i></span>
+              <h3>Local graph representation</h3>
+              <p>A SchNet-style graph neural network reads interatomic distances within a local cluster surrounding the defect (<i>N</i><sub>c</sub>&nbsp;=&nbsp;26, 50, or 215 atoms), while all mobile atoms evolve under biased Langevin dynamics.</p>
+            </li>
+            <li class="step reveal d2">
+              <span class="step-n" aria-hidden="true">02</span>
+              <span class="step-icon" aria-hidden="true"><i class="fa-solid fa-compass-drafting"></i></span>
+              <h3>Unbiased mechanism discovery</h3>
+              <p>Only the initial and target basins (regions&nbsp;A and&nbsp;B) are specified, so competing pathways—including unanticipated collective rearrangements—emerge naturally from the sampled reactive trajectories.</p>
+            </li>
+            <li class="step reveal d2">
+              <span class="step-n" aria-hidden="true">03</span>
+              <span class="step-icon" aria-hidden="true"><i class="fa-solid fa-scale-balanced"></i></span>
+              <h3>Error-correcting path weights</h3>
+              <p>Statistical path weights regulated by a branching random walk (BRW) correct approximation errors of the learned importance function, preserving exact transition rates and channel fractions across temperatures.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ============================ 01: Pt ADATOM ============================ -->
+      <section class="system tint" id="adatom" aria-labelledby="adatom-title" style="--acc: var(--pt); --acc-deep: var(--pt-deep);">
+        <div class="blob" aria-hidden="true" style="right: -220px; top: 120px;"></div>
+        <div class="wrap">
+          <div class="sys-head reveal">
+            <span class="sys-num" aria-hidden="true">01</span>
+            <div>
+              <p class="eyebrow">Surface defect &middot; FCC Pt(001) <span class="status"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i>Revised manuscript in preparation</span></p>
+              <h2 class="sys-title" id="adatom-title">Adatom diffusion on the Pt(001) surface</h2>
+              <ul class="specs">
+                <li class="key"><i>d</i> = 387</li>
+                <li>129 mobile atoms, EAM potential</li>
+                <li><i>N</i><sub>c</sub> = 26 local GNN cluster</li>
+                <li>1000&nbsp;K, transferred to 900&ndash;700&nbsp;K</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="brief-grid reveal">
+            <div class="brief-prose">
+              <p>We first consider the diffusion of a Pt adatom on a face-centered cubic (FCC) Pt(001) slab of dimension 4[110]&nbsp;&times;&nbsp;4[1&#772;10]&nbsp;&times;&nbsp;2[001], with interatomic interactions described by the embedded-atom method (EAM) potential. The two bottom layers (128 atoms) are held fixed under two-dimensional periodic boundary conditions, leaving <i>N</i>&nbsp;=&nbsp;129 mobile atoms (<i>d</i>&nbsp;=&nbsp;387). Region&nbsp;A bounds all mobile atoms near the initial minimum, whereas region&nbsp;B is entered as soon as any mobile atom occupies any of the 63 remaining surface adatom sites—allowing diverse transition mechanisms without prescribing which atoms rearrange.</p>
+              <p>The SchNet-style importance function acts on a local cluster of <i>N</i><sub>c</sub>&nbsp;=&nbsp;26 atoms around the adatom and is trained at <i>T</i>&nbsp;=&nbsp;1000&nbsp;K. The biased dynamics sample diagonal exchange (<i>M</i><sub>d</sub>), orthogonal exchange (<i>M</i><sub>t</sub><sup>e</sup>), orthogonal hopping (<i>M</i><sub>t</sub><sup>h</sup>), and an unanticipated collective long-jump channel (<i>M</i><sub>j</sub>) in which three atoms exchange in sequence to displace the adatom site by two surface spacings. The path-weighted total rate and channel fractions closely match brute-force simulations at 1000&nbsp;K and remain accurate when the network is transferred unchanged down to 700&nbsp;K.</p>
+            </div>
+            <ul class="chips-stack">
+              <li class="chip"><b>4.72 &times; 10<sup>&minus;2</sup> ps<sup>&minus;1</sup></b><span>total rate at 1000&nbsp;K (brute force 4.74 &times; 10<sup>&minus;2</sup>&nbsp;ps<sup>&minus;1</sup>)</span></li>
+              <li class="chip"><b>9.3% long jump</b><span>collective 3-atom channel discovered a priori-free (brute force 8.9%)</span></li>
+              <li class="chip"><b>&gt;7&times; rate drop</b><span>tracked from 1000 to 700&nbsp;K with the same network, no retraining</span></li>
+            </ul>
+          </div>
+
+          <!-- Configurations -->
+          <div class="block reveal">
+            <div class="block-head">
+              <h3 class="block-title">Atomic configurations</h3>
+              <p class="block-note">Click any configuration render to inspect at full resolution.</p>
+            </div>
+            <ul class="config-grid">
+              <li class="config-card">
+                <a class="config-pic" href="../figs/accel_atomistic/adatom_slab_1600.jpg" data-gallery="adatom-cfg"
+                   data-caption="Three-dimensional view of the Pt(001) slab: the adatom (orange), 128 mobile substrate atoms (light gray), and 128 frozen bottom-layer atoms (dark gray). The gray dashed box indicates the periodic simulation cell.">
+                  <img src="../figs/accel_atomistic/adatom_slab_800.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Three-dimensional Pt(001) slab with orange adatom on top, mobile light-gray layers, and frozen dark-gray layers">
+                  <span class="config-zoom" aria-hidden="true"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
+                </a>
+                <div class="config-body">
+                  <p class="config-title"><span>a</span>Pt(001) crystal slab</p>
+                  <p class="config-text">129 mobile atoms above two frozen layers, periodic in <i>x</i> and <i>y</i>.</p>
+                </div>
+              </li>
+              <li class="config-card">
+                <a class="config-pic" href="../figs/accel_atomistic/adatom_sites_1600.jpg" data-gallery="adatom-cfg"
+                   data-caption="Top view of the Pt(001) surface showing the initial adatom (orange) and the 64 metastable adatom sites (dark blue diamonds). Occupying any of the 63 empty sites defines target region B.">
+                  <img src="../figs/accel_atomistic/adatom_sites_800.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Top view of Pt(001) surface showing the adatom and 64 dark blue diamond adatom sites">
+                  <span class="config-zoom" aria-hidden="true"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
+                </a>
+                <div class="config-body">
+                  <p class="config-title"><span>b</span>64 metastable surface sites</p>
+                  <p class="config-text">Target region&nbsp;B includes all 63 empty sites, admitting every mechanism.</p>
+                </div>
+              </li>
+              <li class="config-card">
+                <a class="config-pic" href="../figs/accel_atomistic/adatom_cluster26_1600.jpg" data-gallery="adatom-cfg"
+                   data-caption="Local cluster of N_c = 26 atoms used as input to the graph neural network: the adatom (orange), a 4x4 patch of top-layer atoms (red), and a 3x3 patch of second-layer atoms (dark red); remaining atoms are drawn transparent.">
+                  <img src="../figs/accel_atomistic/adatom_cluster26_800.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Transparent Pt(001) slab highlighting the 26-atom red local cluster around the adatom">
+                  <span class="config-zoom" aria-hidden="true"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
+                </a>
+                <div class="config-body">
+                  <p class="config-title"><span>c</span>26-atom local GNN cluster</p>
+                  <p class="config-text">Adatom plus 16 top-layer and 9 second-layer neighbors read by the network.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Animations -->
+          <div class="block reveal">
+            <div class="block-head">
+              <h3 class="block-title">Reactive trajectory animations</h3>
+              <p class="block-note">Sub-step (&Delta;<i>t</i>-resolution) trajectories at <i>T</i> = 1000&nbsp;K across all four mechanisms.</p>
+            </div>
+            <ul class="anim-grid">
+              <li class="anim-card" style="--ar: 1 / 1;">
+                <div class="anim-stage">
+                  <img class="anim-media anim-poster" src="../figs/accel_crystals/adatom_Md_poster.jpg" width="720" height="720" loading="lazy" decoding="async" alt="Diagonal exchange on Pt(001)">
+                  <video class="anim-media anim-video" autoplay muted loop playsinline preload="metadata"
+                         poster="../figs/accel_crystals/adatom_Md_poster.jpg"
+                         data-src="../figs/accel_crystals/adatom_Md.mp4"
+                         aria-label="Animation of diagonal exchange Md on Pt(001) at 1000 K"></video>
+                </div>
+                <div class="anim-bar">
+                  <span class="live" aria-hidden="true"></span>
+                  <div class="anim-progress" aria-hidden="true"><span>A</span><span class="sp-track"><span class="sp-fill"></span></span><span>B</span></div>
+                  <div class="anim-ctrls">
+                    <a class="stage-btn anim-expand" href="../figs/accel_crystals/adatom_Md.mp4" data-gallery="adatom-anim" data-type="video"
+                       data-poster="../figs/accel_crystals/adatom_Md_poster.jpg"
+                       data-caption="Pt(001) diagonal exchange (M_d) at 1000 K: the original adatom (orange) replaces a top-layer substrate atom, which is ejected (blue) onto a diagonally adjacent site. Dominant channel: 71.42% of the total rate (brute force 71.66%)."
+                       aria-label="Enlarge diagonal exchange animation"><i class="fa-solid fa-expand" aria-hidden="true"></i></a>
+                  </div>
+                </div>
+                <div class="anim-body">
+                  <h4 class="anim-title"><small>Channel <i>M</i><sub>d</sub> &middot; Barrier 0.38&nbsp;<span class="lc">eV</span></small>Diagonal exchange</h4>
+                  <p class="anim-text">The adatom (orange) takes the place of a top-layer atom, which rises onto a diagonally adjacent site (blue)—the dominant self-diffusion mechanism on Pt(001).</p>
+                  <p class="anim-meta">Rate share at 1000&nbsp;K: <b>0.7142</b> &middot; brute force 0.7166 &middot; unweighted 0.8245</p>
+                </div>
+              </li>
+
+              <li class="anim-card" style="--ar: 1 / 1;">
+                <div class="anim-stage">
+                  <img class="anim-media anim-poster" src="../figs/accel_crystals/adatom_Mte_poster.jpg" width="720" height="720" loading="lazy" decoding="async" alt="Orthogonal exchange on Pt(001)">
+                  <video class="anim-media anim-video" autoplay muted loop playsinline preload="metadata"
+                         poster="../figs/accel_crystals/adatom_Mte_poster.jpg"
+                         data-src="../figs/accel_crystals/adatom_Mte.mp4"
+                         aria-label="Animation of orthogonal exchange Mte on Pt(001) at 1000 K"></video>
+                </div>
+                <div class="anim-bar">
+                  <span class="live" aria-hidden="true"></span>
+                  <div class="anim-progress" aria-hidden="true"><span>A</span><span class="sp-track"><span class="sp-fill"></span></span><span>B</span></div>
+                  <div class="anim-ctrls">
+                    <a class="stage-btn anim-expand" href="../figs/accel_crystals/adatom_Mte.mp4" data-gallery="adatom-anim" data-type="video"
+                       data-poster="../figs/accel_crystals/adatom_Mte_poster.jpg"
+                       data-caption="Pt(001) orthogonal exchange (M_t^e) at 1000 K: the original adatom (orange) substitutes for a top-layer atom, ejecting it (blue) onto an orthogonal nearest-neighbor adatom site. Barrier 0.80 eV."
+                       aria-label="Enlarge orthogonal exchange animation"><i class="fa-solid fa-expand" aria-hidden="true"></i></a>
+                  </div>
+                </div>
+                <div class="anim-body">
+                  <h4 class="anim-title"><small>Channel <i>M</i><sub>t</sub><sup>e</sup> &middot; Barrier 0.80&nbsp;<span class="lc">eV</span></small>Exchange into an orthogonal site</h4>
+                  <p class="anim-text">The adatom sinks into the top layer and ejects an adjacent surface atom (blue) onto a nearest-neighbor site along the &lang;110&rang; surface axis.</p>
+                  <p class="anim-meta">Combined orthogonal <i>M</i><sub>t</sub> share: <b>0.1140</b> &middot; brute force 0.1142 &middot; unweighted 0.0719</p>
+                </div>
+              </li>
+
+              <li class="anim-card" style="--ar: 1 / 1;">
+                <div class="anim-stage">
+                  <img class="anim-media anim-poster" src="../figs/accel_crystals/adatom_Mth_poster.jpg" width="720" height="720" loading="lazy" decoding="async" alt="Orthogonal hopping on Pt(001)">
+                  <video class="anim-media anim-video" autoplay muted loop playsinline preload="metadata"
+                         poster="../figs/accel_crystals/adatom_Mth_poster.jpg"
+                         data-src="../figs/accel_crystals/adatom_Mth.mp4"
+                         aria-label="Animation of orthogonal hopping Mth on Pt(001) at 1000 K"></video>
+                </div>
+                <div class="anim-bar">
+                  <span class="live" aria-hidden="true"></span>
+                  <div class="anim-progress" aria-hidden="true"><span>A</span><span class="sp-track"><span class="sp-fill"></span></span><span>B</span></div>
+                  <div class="anim-ctrls">
+                    <a class="stage-btn anim-expand" href="../figs/accel_crystals/adatom_Mth.mp4" data-gallery="adatom-anim" data-type="video"
+                       data-poster="../figs/accel_crystals/adatom_Mth_poster.jpg"
+                       data-caption="Pt(001) orthogonal hopping (M_t^h) at 1000 K: the original adatom (orange) hops directly across the bridge between two top-layer atoms onto a nearest-neighbor orthogonal site. Barrier 1.07 eV."
+                       aria-label="Enlarge orthogonal hopping animation"><i class="fa-solid fa-expand" aria-hidden="true"></i></a>
+                  </div>
+                </div>
+                <div class="anim-body">
+                  <h4 class="anim-title"><small>Channel <i>M</i><sub>t</sub><sup>h</sup> &middot; Barrier 1.07&nbsp;<span class="lc">eV</span></small>Hopping into an orthogonal site</h4>
+                  <p class="anim-text">Without displacing a substrate atom, the adatom itself passes across the bridge between two top-layer atoms into a neighboring orthogonal hollow site.</p>
+                  <p class="anim-meta">Higher-barrier route into <i>M</i><sub>t</sub> sites alongside exchange <i>M</i><sub>t</sub><sup>e</sup></p>
+                </div>
+              </li>
+
+              <li class="anim-card" style="--ar: 1 / 1;">
+                <span class="badge">Unanticipated</span>
+                <div class="anim-stage">
+                  <img class="anim-media anim-poster" src="../figs/accel_crystals/adatom_Mj_poster.jpg" width="720" height="720" loading="lazy" decoding="async" alt="Collective long jump on Pt(001)">
+                  <video class="anim-media anim-video" autoplay muted loop playsinline preload="metadata"
+                         poster="../figs/accel_crystals/adatom_Mj_poster.jpg"
+                         data-src="../figs/accel_crystals/adatom_Mj.mp4"
+                         aria-label="Animation of collective long jump Mj on Pt(001) at 1000 K"></video>
+                </div>
+                <div class="anim-bar">
+                  <span class="live" aria-hidden="true"></span>
+                  <div class="anim-progress" aria-hidden="true"><span>A</span><span class="sp-track"><span class="sp-fill"></span></span><span>B</span></div>
+                  <div class="anim-ctrls">
+                    <a class="stage-btn anim-expand" href="../figs/accel_crystals/adatom_Mj.mp4" data-gallery="adatom-anim" data-type="video"
+                       data-poster="../figs/accel_crystals/adatom_Mj_poster.jpg"
+                       data-caption="Pt(001) unanticipated long jump (M_j) at 1000 K: the original adatom (orange) enters the top layer and pushes an intermediate atom (green), which ejects a third atom (blue) onto the surface two lattice spacings away (9.30% vs brute force 8.91%)."
+                       aria-label="Enlarge long jump animation"><i class="fa-solid fa-expand" aria-hidden="true"></i></a>
+                  </div>
+                </div>
+                <div class="anim-body">
+                  <h4 class="anim-title"><small>Channel <i>M</i><sub>j</sub> &middot; Collective 3-atom exchange</small>Long jump across two site spacings</h4>
+                  <p class="anim-text">Discovered without prior specification: the adatom (orange) moves into the top layer and pushes a neighbor (green), which pushes another atom (blue) up onto the surface two sites away.</p>
+                  <p class="anim-meta">Rate share at 1000&nbsp;K: <b>0.0930</b> &middot; brute force 0.0891 &middot; unweighted 0.0520</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ 02: Fe VACANCY ============================ -->
+      <section class="system" id="vacancy" aria-labelledby="vacancy-title" style="--acc: var(--fe); --acc-deep: var(--fe-deep);">
+        <div class="blob" aria-hidden="true" style="left: -220px; top: 140px;"></div>
+        <div class="wrap">
+          <div class="sys-head reveal">
+            <span class="sys-num" aria-hidden="true">02</span>
+            <div>
+              <p class="eyebrow"><span>Bulk point defect &middot; BCC <span class="lc">&alpha;</span>-Fe</span> <span class="status"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i>Revised manuscript in preparation</span></p>
+              <h2 class="sys-title" id="vacancy-title">Vacancy migration in &alpha;-iron</h2>
+              <ul class="specs">
+                <li class="key"><i>d</i> = 2055</li>
+                <li>685 mobile atoms, fully periodic EAM</li>
+                <li><i>N</i><sub>c</sub> = 50 local GNN cluster</li>
+                <li>800&nbsp;K, transferred to 700&ndash;500&nbsp;K</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="brief-grid reveal">
+            <div class="brief-prose">
+              <p>We next apply the framework to the migration of a single vacancy in body-centered cubic (BCC) &alpha;-iron described by the Mendelev EAM potential. The 7[100]&nbsp;&times;&nbsp;7[010]&nbsp;&times;&nbsp;7[001] supercell contains <i>N</i>&nbsp;=&nbsp;685 mobile atoms (<i>d</i>&nbsp;=&nbsp;2,055) under three-dimensional periodic boundary conditions, with no atoms held fixed. Subtracting the center-of-mass displacement makes regions&nbsp;A and&nbsp;B invariant under rigid translations of the crystal; region&nbsp;B contains all configurations in which any atom occupies the originally vacant site, capturing all eight &lang;111&rang; migration channels without specifying pathways a priori.</p>
+              <p>The graph neural network receives a symmetric local cluster of <i>N</i><sub>c</sub>&nbsp;=&nbsp;50 atoms spanning the first four nearest-neighbor shells of the vacant site. Because the barrier (~9.7&nbsp;<i>k</i><sub>B</sub><i>T</i> at 800&nbsp;K) precludes direct from-scratch training, we pretrain at 1600&nbsp;K to populate reactive transitions and refine at 800&nbsp;K. All eight &lang;111&rang; channels emerge naturally and recover the exact 1/8 cubic-symmetry fraction, while the total rate matches brute force within 2.1%. Reused without fine-tuning down to 500&nbsp;K, the rates agree with brute force at 700 and 600&nbsp;K and track the Arrhenius extrapolation within 2% at 500&nbsp;K.</p>
+            </div>
+            <ul class="chips-stack">
+              <li class="chip"><b>2.99 &times; 10<sup>&minus;2</sup> ps<sup>&minus;1</sup></b><span>total rate at 800&nbsp;K (brute force 2.93 &times; 10<sup>&minus;2</sup>&nbsp;ps<sup>&minus;1</sup>, 2.1% gap)</span></li>
+              <li class="chip"><b>1/8 &plusmn; 0.004</b><span>exact cubic symmetry recovered across all eight &lang;111&rang; channels</span></li>
+              <li class="chip"><b>189&times; rate drop</b><span>tracked from 800 to 500&nbsp;K with one network, no fine-tuning</span></li>
+            </ul>
+          </div>
+
+          <!-- Configurations -->
+          <div class="block reveal">
+            <div class="block-head">
+              <h3 class="block-title">Atomic configurations</h3>
+              <p class="block-note">Fully periodic bulk crystal and its symmetric 50-atom local neighborhood.</p>
+            </div>
+            <ul class="config-grid">
+              <li class="config-card">
+                <a class="config-pic" href="../figs/accel_atomistic/vacancy_supercell_1600.jpg" data-gallery="vacancy-cfg"
+                   data-caption="Three-dimensional view of the 7x7x7 BCC alpha-Fe supercell (685 mobile atoms): the dashed box indicates the periodic simulation cell, the open circle marks the vacant site, and the orange spheres show its eight first nearest neighbors.">
+                  <img src="../figs/accel_atomistic/vacancy_supercell_800.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Three-dimensional BCC iron supercell with central vacancy and eight orange nearest neighbors">
+                  <span class="config-zoom" aria-hidden="true"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
+                </a>
+                <div class="config-body">
+                  <p class="config-title"><span>a</span>7&times;7&times;7 BCC Fe supercell</p>
+                  <p class="config-text">685 mobile atoms around one central vacancy under 3D periodic boundaries.</p>
+                </div>
+              </li>
+              <li class="config-card">
+                <a class="config-pic" href="../figs/accel_atomistic/vacancy_jump_1600.jpg" data-gallery="vacancy-cfg"
+                   data-caption="Close-up of mechanism M1: the migrating atom (blue) moves into the vacant site (white arrow), displacing the vacancy (orange arrow) from its initial site (dashed orange circle) to the migrating atom's original site (solid red circle).">
+                  <img src="../figs/accel_atomistic/vacancy_jump_800.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Close-up of blue migrating iron atom moving into the vacant site among orange neighbors">
+                  <span class="config-zoom" aria-hidden="true"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
+                </a>
+                <div class="config-body">
+                  <p class="config-title"><span>b</span>Close-up of &lang;111&rang; jump (<i>M</i><sub>1</sub>)</p>
+                  <p class="config-text">A first-neighbor atom jumps into the vacancy, displacing it along &lang;111&rang;.</p>
+                </div>
+              </li>
+              <li class="config-card">
+                <a class="config-pic" href="../figs/accel_atomistic/vacancy_cluster50_1600.jpg" data-gallery="vacancy-cfg"
+                   data-caption="Local cluster of N_c = 50 atoms used as input to the neural network, comprising the first through fourth nearest-neighbor shells of the vacant site (8 + 6 + 12 + 24 atoms) shaded progressively from light to dark red.">
+                  <img src="../figs/accel_atomistic/vacancy_cluster50_800.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Transparent BCC iron supercell highlighting the 50-atom red local cluster around the vacancy">
+                  <span class="config-zoom" aria-hidden="true"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
+                </a>
+                <div class="config-body">
+                  <p class="config-title"><span>c</span>50-atom local GNN cluster</p>
+                  <p class="config-text">First four neighbor shells (8+6+12+24 atoms), preserving full cubic symmetry.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Animation + Symmetry breakdown -->
+          <div class="block reveal">
+            <div class="block-head">
+              <h3 class="block-title">Reactive trajectory animation</h3>
+              <p class="block-note">Representative &lang;111&rang; migration trajectory (<i>M</i><sub>1</sub>) at <i>T</i> = 800&nbsp;K alongside all eight symmetry-equivalent channel fractions.</p>
+            </div>
+            <div class="vacancy-showcase">
+              <div class="anim-card" style="--ar: 1 / 1;">
+                <div class="anim-stage">
+                  <img class="anim-media anim-poster" src="../figs/accel_crystals/vacancy_M1_poster.jpg" width="720" height="720" loading="lazy" decoding="async" alt="BCC Fe vacancy migration along <111>">
+                  <video class="anim-media anim-video" autoplay muted loop playsinline preload="metadata"
+                         poster="../figs/accel_crystals/vacancy_M1_poster.jpg"
+                         data-src="../figs/accel_crystals/vacancy_M1.mp4"
+                         aria-label="Animation of vacancy migration M1 in BCC alpha-iron at 800 K"></video>
+                </div>
+                <div class="anim-bar">
+                  <span class="live" aria-hidden="true"></span>
+                  <div class="anim-progress" aria-hidden="true"><span>A</span><span class="sp-track"><span class="sp-fill"></span></span><span>B</span></div>
+                  <div class="anim-ctrls">
+                    <a class="stage-btn anim-expand" href="../figs/accel_crystals/vacancy_M1.mp4" data-gallery="vacancy-anim" data-type="video"
+                       data-poster="../figs/accel_crystals/vacancy_M1_poster.jpg"
+                       data-caption="BCC alpha-Fe vacancy migration (M1) at 800 K: cutaway view along (1-10) showing the migrating atom (blue) jumping through the symmetric double-hump barrier into the initial vacancy (dashed orange ring), shifting the vacancy to the solid red ring."
+                       aria-label="Enlarge vacancy migration animation"><i class="fa-solid fa-expand" aria-hidden="true"></i></a>
+                  </div>
+                </div>
+                <div class="anim-body">
+                  <h4 class="anim-title"><small>Channel <i>M</i><sub>1</sub> &middot; Representative of 8 equivalent &lang;111&rang; hops</small>Bulk vacancy migration in &alpha;-Fe</h4>
+                  <p class="anim-text">Cutaway view of a migrating Fe atom (blue) crossing the symmetric double-hump barrier into the initially vacant site (dashed orange ring), leaving the vacancy behind at the solid red ring.</p>
+                </div>
+              </div>
+
+              <div class="sym-panel">
+                <h4>Eight equivalent &lang;111&rang; channels at 800&nbsp;K</h4>
+                <p class="sym-sub">Importance-sampled rate fractions <i>r</i><sub>AB</sub>(<i>M</i><sub><i>k</i></sub>)/<i>r</i><sub>AB</sub> compared with the exact cubic-symmetry value of 1/8&nbsp;=&nbsp;0.1250 (vertical tick).</p>
+                <ul class="sym-bars">
+                  <li class="sym-row"><span><i>M</i><sub>1</sub></span><span class="sym-track"><span class="sym-fill" style="--v: 0.1248;"></span><i class="sym-ref" aria-hidden="true"></i></span><span class="sym-val">0.1248</span></li>
+                  <li class="sym-row"><span><i>M</i><sub>2</sub></span><span class="sym-track"><span class="sym-fill" style="--v: 0.1233;"></span><i class="sym-ref" aria-hidden="true"></i></span><span class="sym-val">0.1233</span></li>
+                  <li class="sym-row"><span><i>M</i><sub>3</sub></span><span class="sym-track"><span class="sym-fill" style="--v: 0.1239;"></span><i class="sym-ref" aria-hidden="true"></i></span><span class="sym-val">0.1239</span></li>
+                  <li class="sym-row"><span><i>M</i><sub>4</sub></span><span class="sym-track"><span class="sym-fill" style="--v: 0.1250;"></span><i class="sym-ref" aria-hidden="true"></i></span><span class="sym-val">0.1250</span></li>
+                  <li class="sym-row"><span><i>M</i><sub>5</sub></span><span class="sym-track"><span class="sym-fill" style="--v: 0.1245;"></span><i class="sym-ref" aria-hidden="true"></i></span><span class="sym-val">0.1245</span></li>
+                  <li class="sym-row"><span><i>M</i><sub>6</sub></span><span class="sym-track"><span class="sym-fill" style="--v: 0.1230;"></span><i class="sym-ref" aria-hidden="true"></i></span><span class="sym-val">0.1230</span></li>
+                  <li class="sym-row"><span><i>M</i><sub>7</sub></span><span class="sym-track"><span class="sym-fill" style="--v: 0.1290;"></span><i class="sym-ref" aria-hidden="true"></i></span><span class="sym-val">0.1290</span></li>
+                  <li class="sym-row"><span><i>M</i><sub>8</sub></span><span class="sym-track"><span class="sym-fill" style="--v: 0.1266;"></span><i class="sym-ref" aria-hidden="true"></i></span><span class="sym-val">0.1266</span></li>
+                </ul>
+                <p class="sym-foot">While cubic symmetry constrains the eight relative shares, the overall rate magnitude requires path reweighting: importance sampling yields <b>2.991 &times; 10<sup>&minus;2</sup>&nbsp;ps<sup>&minus;1</sup></b> (brute force <b>2.929 &times; 10<sup>&minus;2</sup></b>), whereas No Sampling underestimates by 44% (1.630 &times; 10<sup>&minus;2</sup>).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ 03: Si KINK ============================ -->
+      <section class="system tint" id="kink" aria-labelledby="kink-title" style="--acc: var(--si); --acc-deep: var(--si-deep);">
+        <div class="blob" aria-hidden="true" style="right: -220px; top: 140px;"></div>
+        <div class="wrap">
+          <div class="sys-head reveal">
+            <span class="sys-num" aria-hidden="true">03</span>
+            <div>
+              <p class="eyebrow">Extended line defect &middot; Diamond-cubic Si <span class="status"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i>Revised manuscript in preparation</span></p>
+              <h2 class="sys-title" id="kink-title">Kink migration on a 30&deg; partial dislocation in silicon</h2>
+              <ul class="specs">
+                <li class="key"><i>d</i> = 20736</li>
+                <li>6912 mobile atoms, Stillinger&ndash;Weber</li>
+                <li><i>N</i><sub>c</sub> = 215 local GNN cluster</li>
+                <li>1200&nbsp;K, annealed to 900 &amp; 500&nbsp;K</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="brief-grid reveal">
+            <div class="brief-prose">
+              <p>We finally extend the importance sampling framework to an extended crystal defect in 20,736 dimensions: kink migration along a 30&deg; partial dislocation in silicon modeled with the Stillinger&ndash;Weber (SW) potential. The fully periodic 6&nbsp;&times;&nbsp;6&nbsp;&times;&nbsp;4 triclinic supercell contains <i>N</i>&nbsp;=&nbsp;6,912 mobile atoms hosting a 30&deg; partial dislocation dipole and a kink pair on the {111} glide-set bilayer. Region&nbsp;A bounds local displacements around the initial kink-pair minimum, while region&nbsp;B checks solely for any completed local covalent bond switch on the glide plane—admitting left-kink expansion (<i>M</i><sub>1</sub>), left-kink contraction (<i>M</i><sub>2</sub>), right-kink expansion (<i>M</i><sub>3</sub>), and right-kink contraction (<i>M</i><sub>4</sub>) without specifying which kink migrates or in which direction.</p>
+              <p>The SchNet-style graph neural network operates on a local cluster of <i>N</i><sub>c</sub>&nbsp;=&nbsp;215 atoms surrounding both kink cores, while biased overdamped Langevin dynamics evolve all 6,912 atoms. At <i>T</i>&nbsp;=&nbsp;1200&nbsp;K, importance sampling recovers a total rate of (1.465&nbsp;&plusmn;&nbsp;0.054)&nbsp;&times;&nbsp;10<sup>&minus;1</sup>&nbsp;ps<sup>&minus;1</sup>—within 1% of brute force ((1.479&nbsp;&plusmn;&nbsp;0.044)&nbsp;&times;&nbsp;10<sup>&minus;1</sup>&nbsp;ps<sup>&minus;1</sup>), whereas No Sampling overshoots by 1.76&times;—and resolves all four channel fractions accurately. Warm-started from 1200&nbsp;K and annealed to 900 and 500&nbsp;K across a 450&times; drop in rate, the framework matches brute force at 900&nbsp;K and lands within 2% of the per-channel non-Arrhenius extrapolation at 500&nbsp;K while capturing the thermal freeze-out of the higher-barrier right-kink channels.</p>
+            </div>
+            <ul class="chips-stack">
+              <li class="chip"><b>1.47 &times; 10<sup>&minus;1</sup> ps<sup>&minus;1</sup></b><span>total rate at 1200&nbsp;K (brute force 1.48 &times; 10<sup>&minus;1</sup>&nbsp;ps<sup>&minus;1</sup>, &minus;0.2&sigma;)</span></li>
+              <li class="chip"><b>4 kink channels</b><span>left- and right-kink expansion and contraction resolved across <i>T</i></span></li>
+              <li class="chip"><b>450&times; rate drop</b><span>tracked to 500&nbsp;K within 2% of non-Arrhenius fit (No Sampling 3.6&times; low)</span></li>
+            </ul>
+          </div>
+
+          <!-- Configurations -->
+          <div class="block reveal">
+            <div class="block-head">
+              <h3 class="block-title">Atomic configurations</h3>
+              <p class="block-note">Triclinic silicon dislocation-dipole cell, {111} glide-set bilayer, and 215-atom local cluster.</p>
+            </div>
+            <ul class="config-grid">
+              <li class="config-card">
+                <a class="config-pic" href="../figs/accel_atomistic/kink_config_3d_1600.jpg" data-gallery="kink-cfg"
+                   data-caption="Three-dimensional view of the 6912-atom triclinic silicon supercell containing a 30° partial dislocation dipole (dashed lines) and a kink pair (orange cores) on the {111} glide plane.">
+                  <img src="../figs/accel_atomistic/kink_config_3d_800.jpg" width="738" height="800" loading="lazy" decoding="async" alt="Three-dimensional silicon supercell with a 30-degree partial dislocation dipole and kink pair">
+                  <span class="config-zoom" aria-hidden="true"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
+                </a>
+                <div class="config-body">
+                  <p class="config-title"><span>a</span>6912-atom Si supercell</p>
+                  <p class="config-text">30&deg; partial dislocation dipole and kink pair under 3D periodic boundaries.</p>
+                </div>
+              </li>
+              <li class="config-card">
+                <a class="config-pic" href="../figs/accel_atomistic/kink_glide_2d_1600.jpg" data-gallery="kink-cfg"
+                   data-caption="Top view of the {111} glide-set bilayer showing upper-plane (light slate) and lower-plane (dark slate) silicon atoms, the dislocation cores (dashed black lines), and the left and right kink cores (orange).">
+                  <img src="../figs/accel_atomistic/kink_glide_2d_800.jpg" width="443" height="800" loading="lazy" decoding="async" alt="Top view of the {111} glide-set bilayer showing both partial dislocation lines and kink cores">
+                  <span class="config-zoom" aria-hidden="true"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
+                </a>
+                <div class="config-body">
+                  <p class="config-title"><span>b</span>{111} glide-set bilayer</p>
+                  <p class="config-text">Top view of the upper and lower {111} planes with both kink cores highlighted.</p>
+                </div>
+              </li>
+              <li class="config-card">
+                <a class="config-pic" href="../figs/accel_atomistic/kink_config_nn_1600.jpg" data-gallery="kink-cfg"
+                   data-caption="Local cluster of N_c = 215 atoms surrounding both kink cores (red spheres; kink-core atoms in orange) used as input to the graph neural network, while the remaining silicon bulk is drawn translucent.">
+                  <img src="../figs/accel_atomistic/kink_config_nn_800.jpg" width="738" height="800" loading="lazy" decoding="async" alt="Translucent silicon supercell highlighting the 215-atom red local GNN cluster around both kink cores">
+                  <span class="config-zoom" aria-hidden="true"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
+                </a>
+                <div class="config-body">
+                  <p class="config-title"><span>c</span>215-atom local GNN cluster</p>
+                  <p class="config-text">Atoms surrounding both kink cores read by the network; all 6912 atoms move.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Animations -->
+          <div class="block reveal">
+            <div class="block-head">
+              <h3 class="block-title">Reactive trajectory animations</h3>
+              <p class="block-note">Sub-step (&Delta;<i>t</i>-resolution) trajectories at <i>T</i> = 1200&nbsp;K across all four kink-migration channels (<i>M</i><sub>1</sub>&ndash;<i>M</i><sub>4</sub>).</p>
+            </div>
+            <ul class="anim-grid">
+              <li class="anim-card" style="--ar: 720 / 612;">
+                <div class="anim-stage">
+                  <img class="anim-media anim-poster" src="../figs/accel_crystals/kink_M1_poster.jpg" width="720" height="612" loading="lazy" decoding="async" alt="Left-kink expansion M1 in silicon">
+                  <video class="anim-media anim-video" autoplay muted loop playsinline preload="metadata"
+                         poster="../figs/accel_crystals/kink_M1_poster.jpg"
+                         data-src="../figs/accel_crystals/kink_M1.mp4"
+                         aria-label="Animation of left-kink expansion M1 in silicon at 1200 K"></video>
+                </div>
+                <div class="anim-bar">
+                  <span class="live" aria-hidden="true"></span>
+                  <div class="anim-progress" aria-hidden="true"><span>A</span><span class="sp-track"><span class="sp-fill"></span></span><span>B</span></div>
+                  <div class="anim-ctrls">
+                    <a class="stage-btn anim-expand" href="../figs/accel_crystals/kink_M1.mp4" data-gallery="kink-anim" data-type="video"
+                       data-poster="../figs/accel_crystals/kink_M1_poster.jpg"
+                       data-caption="Si kink migration M1 (left-kink expansion, -b) at 1200 K: two core atoms (orange) switch covalent bonds (new bonds highlighted in orange), shifting the live partial dislocation core (dashed orange) outward by one <110> lattice spacing."
+                       aria-label="Enlarge left-kink expansion M1 animation"><i class="fa-solid fa-expand" aria-hidden="true"></i></a>
+                  </div>
+                </div>
+                <div class="anim-body">
+                  <h4 class="anim-title"><small>Channel <i>M</i><sub>1</sub> &middot; Left kink (&minus;<i>b</i>)</small>Left-kink expansion</h4>
+                  <p class="anim-text">Two core atoms (orange) break and form covalent bonds to shift the left kink outward by one &lang;110&rang; spacing, widening the kink pair.</p>
+                  <p class="anim-meta">1200&nbsp;K: <b>0.3871</b> (BF 0.3888) &middot; 900&nbsp;K: <b>0.4877</b> (BF 0.4717) &middot; 500&nbsp;K: <b>0.6696</b></p>
+                </div>
+              </li>
+
+              <li class="anim-card" style="--ar: 720 / 612;">
+                <div class="anim-stage">
+                  <img class="anim-media anim-poster" src="../figs/accel_crystals/kink_M2_poster.jpg" width="720" height="612" loading="lazy" decoding="async" alt="Left-kink contraction M2 in silicon">
+                  <video class="anim-media anim-video" autoplay muted loop playsinline preload="metadata"
+                         poster="../figs/accel_crystals/kink_M2_poster.jpg"
+                         data-src="../figs/accel_crystals/kink_M2.mp4"
+                         aria-label="Animation of left-kink contraction M2 in silicon at 1200 K"></video>
+                </div>
+                <div class="anim-bar">
+                  <span class="live" aria-hidden="true"></span>
+                  <div class="anim-progress" aria-hidden="true"><span>A</span><span class="sp-track"><span class="sp-fill"></span></span><span>B</span></div>
+                  <div class="anim-ctrls">
+                    <a class="stage-btn anim-expand" href="../figs/accel_crystals/kink_M2.mp4" data-gallery="kink-anim" data-type="video"
+                       data-poster="../figs/accel_crystals/kink_M2_poster.jpg"
+                       data-caption="Si kink migration M2 (left-kink contraction, +b) at 1200 K: localized bond switching moves the left kink inward by one lattice spacing, narrowing the kink pair."
+                       aria-label="Enlarge left-kink contraction M2 animation"><i class="fa-solid fa-expand" aria-hidden="true"></i></a>
+                  </div>
+                </div>
+                <div class="anim-body">
+                  <h4 class="anim-title"><small>Channel <i>M</i><sub>2</sub> &middot; Left kink (+<i>b</i>)</small>Left-kink contraction</h4>
+                  <p class="anim-text">Covalent bond switching at the left kink moves the dislocation step inward (+<i>b</i>), contracting the kink pair by one lattice spacing.</p>
+                  <p class="anim-meta">1200&nbsp;K: <b>0.3197</b> (BF 0.3161) &middot; 900&nbsp;K: <b>0.4000</b> (BF 0.4081) &middot; 500&nbsp;K: <b>0.3304</b></p>
+                </div>
+              </li>
+
+              <li class="anim-card" style="--ar: 720 / 612;">
+                <div class="anim-stage">
+                  <img class="anim-media anim-poster" src="../figs/accel_crystals/kink_M3_poster.jpg" width="720" height="612" loading="lazy" decoding="async" alt="Right-kink expansion M3 in silicon">
+                  <video class="anim-media anim-video" autoplay muted loop playsinline preload="metadata"
+                         poster="../figs/accel_crystals/kink_M3_poster.jpg"
+                         data-src="../figs/accel_crystals/kink_M3.mp4"
+                         aria-label="Animation of right-kink expansion M3 in silicon at 1200 K"></video>
+                </div>
+                <div class="anim-bar">
+                  <span class="live" aria-hidden="true"></span>
+                  <div class="anim-progress" aria-hidden="true"><span>A</span><span class="sp-track"><span class="sp-fill"></span></span><span>B</span></div>
+                  <div class="anim-ctrls">
+                    <a class="stage-btn anim-expand" href="../figs/accel_crystals/kink_M3.mp4" data-gallery="kink-anim" data-type="video"
+                       data-poster="../figs/accel_crystals/kink_M3_poster.jpg"
+                       data-caption="Si kink migration M3 (right-kink expansion, +b) at 1200 K: bond switching advances the right kink outward by +b across a higher activation barrier."
+                       aria-label="Enlarge right-kink expansion M3 animation"><i class="fa-solid fa-expand" aria-hidden="true"></i></a>
+                  </div>
+                </div>
+                <div class="anim-body">
+                  <h4 class="anim-title"><small>Channel <i>M</i><sub>3</sub> &middot; Right kink (+<i>b</i>)</small>Right-kink expansion</h4>
+                  <p class="anim-text">Higher-barrier bond switching advances the right kink outward (+<i>b</i>); active at 1200&nbsp;K and progressively frozen out at lower temperatures.</p>
+                  <p class="anim-meta">1200&nbsp;K: <b>0.1504</b> (BF 0.1305) &middot; 900&nbsp;K: <b>0.0608</b> (BF 0.0566) &middot; 500&nbsp;K: <b>0.0000</b></p>
+                </div>
+              </li>
+
+              <li class="anim-card" style="--ar: 720 / 612;">
+                <div class="anim-stage">
+                  <img class="anim-media anim-poster" src="../figs/accel_crystals/kink_M4_poster.jpg" width="720" height="612" loading="lazy" decoding="async" alt="Right-kink contraction M4 in silicon">
+                  <video class="anim-media anim-video" autoplay muted loop playsinline preload="metadata"
+                         poster="../figs/accel_crystals/kink_M4_poster.jpg"
+                         data-src="../figs/accel_crystals/kink_M4.mp4"
+                         aria-label="Animation of right-kink contraction M4 in silicon at 1200 K"></video>
+                </div>
+                <div class="anim-bar">
+                  <span class="live" aria-hidden="true"></span>
+                  <div class="anim-progress" aria-hidden="true"><span>A</span><span class="sp-track"><span class="sp-fill"></span></span><span>B</span></div>
+                  <div class="anim-ctrls">
+                    <a class="stage-btn anim-expand" href="../figs/accel_crystals/kink_M4.mp4" data-gallery="kink-anim" data-type="video"
+                       data-poster="../figs/accel_crystals/kink_M4_poster.jpg"
+                       data-caption="Si kink migration M4 (right-kink contraction, -b) at 1200 K: bond switching retracts the right kink inward by -b across a higher activation barrier."
+                       aria-label="Enlarge right-kink contraction M4 animation"><i class="fa-solid fa-expand" aria-hidden="true"></i></a>
+                  </div>
+                </div>
+                <div class="anim-body">
+                  <h4 class="anim-title"><small>Channel <i>M</i><sub>4</sub> &middot; Right kink (&minus;<i>b</i>)</small>Right-kink contraction</h4>
+                  <p class="anim-text">Local bond switching at the right kink retracts the step inward (&minus;<i>b</i>), mirroring <i>M</i><sub>3</sub> in barrier height and freezing out below 600&nbsp;K.</p>
+                  <p class="anim-meta">1200&nbsp;K: <b>0.1403</b> (BF 0.1585) &middot; 900&nbsp;K: <b>0.0501</b> (BF 0.0636) &middot; 500&nbsp;K: <b>0.0000</b></p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================= KINETICS ============================= -->
+      <section class="results" id="kinetics" aria-labelledby="kinetics-title">
+        <div class="wrap">
+          <div class="reveal">
+            <p class="eyebrow">Quantitative validation</p>
+            <h2 class="h2" id="kinetics-title">Unbiased kinetics across temperature and scale</h2>
+            <p class="lead">Across all three crystalline systems, path-reweighted importance sampling (red circles) recovers brute-force transition rates and low-temperature extrapolations over orders of magnitude. By contrast, evaluating rates directly from the learned importance function without path sampling (No Sampling, gray diamonds) shows substantial systematic bias whose sign can invert as temperature decreases.</p>
+          </div>
+
+          <div class="plots">
+            <figure class="plot reveal" style="--acc: 240, 128, 62;">
+              <div class="plot-head"><span><span class="dot" aria-hidden="true"></span>Pt(001) adatom &middot; <i>d</i> = 387</span></div>
+              <a class="plot-img" href="../figs/accel_atomistic/adatom_arrhenius.png" data-gallery="kinetics"
+                 data-caption="Pt(001) adatom: total transition rate versus 1/T from 1000 to 700 K with a single network trained at 1000 K and transferred unchanged. Red circles: importance sampling. Dotted line with bars: brute force (95% CI). Gray diamonds: No Sampling.">
+                <img src="../figs/accel_atomistic/adatom_arrhenius_dark.png" width="1400" height="1400" loading="lazy" decoding="async" alt="Arrhenius plot for Pt(001) adatom diffusion from 1000 to 700 K">
+                <span class="plot-zoom" aria-hidden="true"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
+              </a>
+              <figcaption><b>1000 &rarr; 700&nbsp;K (zero-shot transfer):</b> tracks brute force through a &gt;7&times; rate drop while No Sampling stays nearly flat.</figcaption>
+            </figure>
+
+            <figure class="plot reveal d1" style="--acc: 222, 150, 118;">
+              <div class="plot-head"><span><span class="dot" aria-hidden="true"></span>BCC Fe vacancy &middot; <i>d</i> = 2055</span></div>
+              <a class="plot-img" href="../figs/accel_atomistic/vacancy_arrhenius.png" data-gallery="kinetics"
+                 data-caption="BCC alpha-Fe vacancy: total transition rate versus 1/T from 800 to 500 K with the 800 K network transferred unchanged. Red circles: importance sampling. Black triangles: brute force (unavailable at 500 K). Gray diamonds: No Sampling. Dashed line: Arrhenius fit.">
+                <img src="../figs/accel_atomistic/vacancy_arrhenius_dark.png" width="1399" height="1400" loading="lazy" decoding="async" alt="Arrhenius plot for BCC iron vacancy migration from 800 to 500 K">
+                <span class="plot-zoom" aria-hidden="true"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
+              </a>
+              <figcaption><b>800 &rarr; 500&nbsp;K (zero-shot transfer):</b> within 3% of brute force at 800&ndash;600&nbsp;K and within 2% of Arrhenius at 500&nbsp;K (189&times; drop).</figcaption>
+            </figure>
+
+            <figure class="plot reveal d2" style="--acc: 112, 166, 206;">
+              <div class="plot-head"><span><span class="dot" aria-hidden="true"></span>Si 30&deg; kink &middot; <i>d</i> = 20736</span></div>
+              <a class="plot-img" href="../figs/accel_atomistic/kink_arrhenius.png" data-gallery="kinetics"
+                 data-caption="Si kink migration: total transition rate versus 1/T at 1200, 900, and 500 K. Red circles: importance sampling with s.e.m. bars. Black triangles: brute force (unavailable at 500 K). Gray diamonds: No Sampling. Dashed line and shaded band: per-channel non-Arrhenius fit to 600–1200 K brute-force data.">
+                <img src="../figs/accel_atomistic/kink_arrhenius_dark.png" width="1400" height="1400" loading="lazy" decoding="async" alt="Arrhenius plot for silicon kink migration from 1200 to 500 K">
+                <span class="plot-zoom" aria-hidden="true"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
+              </a>
+              <figcaption><b>1200 &rarr; 500&nbsp;K (warm-start anneal):</b> within 1% of brute force at 1200&nbsp;K and 2% of the non-Arrhenius fit at 500&nbsp;K (450&times; drop).</figcaption>
+            </figure>
+          </div>
+
+          <ul class="verdicts">
+            <li class="verdict reveal"><b>3 defect classes</b><span>surface adatom (FCC Pt), bulk point defect (BCC Fe), and extended dislocation kink (diamond-cubic Si)</span></li>
+            <li class="verdict reveal d1"><b>26 &rarr; 215 atoms</b><span>local GNN input cluster sizes steering full-system dynamics across 387 to 20,736 dimensions</span></li>
+            <li class="verdict reveal d2"><b>9 animations</b><span>sub-step reactive trajectories resolving every competing diffusion, migration, and bond-switching pathway</span></li>
+          </ul>
+
+          <p class="fineprint">All simulations use overdamped Langevin dynamics with friction &gamma;&nbsp;=&nbsp;10&nbsp;ps<sup>&minus;1</sup> for both importance sampling and brute-force validation. Sub-step animations were rendered at &Delta;<i>t</i> resolution in the visual style of the manuscript figures.</p>
+        </div>
+      </section>
+
+      <!-- ============================== CLOSING ============================== -->
+      <section class="closing" aria-labelledby="closing-title">
+        <div class="wrap">
+          <div class="reveal">
+            <p class="eyebrow">Keep exploring</p>
+            <h2 class="h2" id="closing-title">Full benchmarks and underlying theory</h2>
+          </div>
+          <ul class="links">
+            <li class="reveal">
+              <a class="link-card" href="accel_atomistic.html">
+                <span class="link-icon" aria-hidden="true"><i class="fa-solid fa-atom"></i></span>
+                <h3>Accelerated Atomistic Simulations</h3>
+                <p>The full four-system progression from the LJ7 proving ground (<i>d</i>&nbsp;=&nbsp;14) through Pt(001) adatom, bcc Fe vacancy, and Si kink migration, with detailed channel meters.</p>
+                <span class="link-go">View full atomistic showcase <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+              </a>
+            </li>
+            <li class="reveal d1">
+              <a class="link-card" href="accel_langevin.html">
+                <span class="link-icon" aria-hidden="true"><i class="fa-solid fa-route"></i></span>
+                <h3>Accelerated Langevin Dynamics</h3>
+                <p>The mathematical framework in depth: tilted transition kernels, optimal committor importance functions, path reweighting, and branching random walks.</p>
+                <span class="link-go">Read the theory <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+              </a>
+            </li>
+            <li class="reveal d2">
+              <a class="link-card" href="accel_mcmc.html">
+                <span class="link-icon" aria-hidden="true"><i class="fa-solid fa-dice"></i></span>
+                <h3>Accelerated MCMC</h3>
+                <p>The discrete-space counterpart: neural-network log-space bias potentials and path reweighting for Markov chain Monte Carlo rare-event kinetics.</p>
+                <span class="link-go">See the MCMC work <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+              </a>
+            </li>
+          </ul>
+
+          <div class="status-box reveal">
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            <p><b>Manuscript status.</b> The importance sampling framework and benchmark validation appear in Kim &amp; Cai, ChemRxiv (2026): <a href="../docs/importance_sampling_langevin.pdf" target="_blank" rel="noopener noreferrer">PDF</a> &middot; <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15000772" target="_blank" rel="noopener noreferrer">ChemRxiv</a>. The three crystalline materials applications—Pt(001) adatom, BCC &alpha;-Fe vacancy, and Si 30&deg; partial dislocation kink—come from the revised manuscript in preparation.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- =========================== LIGHTBOX (Image + Video) =========================== -->
+    <div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="Media viewer" hidden>
+      <div class="lb-backdrop" data-lb-close></div>
+      <figure class="lb-figure">
+        <img class="lb-img" alt="" hidden>
+        <video class="lb-video" controls autoplay muted loop playsinline hidden></video>
+        <figcaption class="lb-cap"><span class="lb-count"></span><span class="lb-text"></span></figcaption>
+      </figure>
+      <button class="lb-btn lb-close" type="button" aria-label="Close (Esc)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      <button class="lb-btn lb-prev" type="button" aria-label="Previous item"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+      <button class="lb-btn lb-next" type="button" aria-label="Next item"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+    </div>
+
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var doc = document;
+    var root = doc.documentElement;
+    var motionMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var hasIO = 'IntersectionObserver' in window;
+    function reduced() { return !!(motionMQ && motionMQ.matches); }
+    function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+
+    /* ---------------------------- 1. Reveal ---------------------------- */
+    var reveals = doc.querySelectorAll('.reveal');
+    if (!hasIO || reduced()) {
+      each(reveals, function (el) { el.classList.add('in'); });
+    } else {
+      var firstBatch = true;
+      var revealIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            if (firstBatch) e.target.classList.add('now');
+            e.target.classList.add('in');
+            revealIO.unobserve(e.target);
+          }
+        });
+        firstBatch = false;
+      }, { rootMargin: '0px 0px -4% 0px', threshold: 0.02 });
+      each(reveals, function (el) { revealIO.observe(el); });
+    }
+
+    /* ------------------------ 2. Stat counters ------------------------ */
+    if (!reduced() && window.requestAnimationFrame) {
+      each(doc.querySelectorAll('.count[data-to]'), function (el, k) {
+        var to = parseInt(el.getAttribute('data-to'), 10);
+        var dur = 1400 + 220 * k;
+        var t0 = null, done = false, delay = 220 + 120 * k;
+        el.textContent = '0';
+        function step(now) {
+          if (done) return;
+          if (t0 === null) t0 = now;
+          var u = Math.min(1, (now - t0) / dur);
+          var e = 1 - Math.pow(1 - u, 4);
+          el.textContent = String(Math.round(to * e));
+          if (u < 1) requestAnimationFrame(step); else done = true;
+        }
+        setTimeout(function () { requestAnimationFrame(step); }, delay);
+        setTimeout(function () { done = true; el.textContent = String(to); }, delay + dur + 600);
+      });
+    }
+
+    /* --------------------- 3. Switcher and scroll-spy --------------------- */
+    var switcher = doc.querySelector('.switcher');
+    var sentinel = doc.querySelector('.switcher-sentinel');
+    var pills = doc.querySelectorAll('.pill[data-spy]');
+    function setActive(id) {
+      each(pills, function (p) {
+        var on = p.getAttribute('data-spy') === id;
+        p.classList.toggle('is-active', on);
+        if (on) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current');
+      });
+    }
+    if (hasIO && switcher && sentinel) {
+      new IntersectionObserver(function (entries) {
+        var e = entries[0];
+        switcher.classList.toggle('stuck', !e.isIntersecting && e.boundingClientRect.top < 1);
+      }, { rootMargin: '0px 0px 100000px 0px' }).observe(sentinel);
+
+      var spyIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) setActive(e.target.id === 'overview' ? '' : e.target.id);
+        });
+      }, { rootMargin: '-38% 0px -54% 0px' });
+      ['overview', 'adatom', 'vacancy', 'kink', 'kinetics'].forEach(function (id) {
+        var s = doc.getElementById(id);
+        if (s) spyIO.observe(s);
+      });
+    }
+
+    /* ------------------ 4. Lazy-loaded looping MP4 cards ------------------ */
+    function setToggle(btn, playing) {
+      btn.setAttribute('aria-label', playing ? 'Pause animation' : 'Play animation');
+      btn.innerHTML = '<i class="fa-solid ' + (playing ? 'fa-pause' : 'fa-play') + '" aria-hidden="true"></i>';
+    }
+
+    each(doc.querySelectorAll('.anim-card'), function (card) {
+      var video = card.querySelector('video.anim-video');
+      var ctrls = card.querySelector('.anim-ctrls');
+      if (!video || !ctrls) return;
+      var clip = video.getAttribute('data-src');
+      if (!clip) return;
+
+      var loaded = false;
+      var userPaused = reduced();
+      var inView = false;
+      if (reduced()) video.removeAttribute('autoplay');
+
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'stage-btn anim-toggle';
+      setToggle(btn, !userPaused);
+      ctrls.insertBefore(btn, ctrls.firstChild);
+
+      var fill = card.querySelector('.sp-fill');
+      var spRaf = 0;
+      function sync() { setToggle(btn, !video.paused); }
+      function tick() {
+        spRaf = 0;
+        if (fill && video.duration) {
+          fill.style.width = (100 * video.currentTime / video.duration).toFixed(2) + '%';
+        }
+        if (!video.paused) spRaf = requestAnimationFrame(tick);
+      }
+      function play() {
+        var p = video.play();
+        if (p && p.catch) p.catch(function () { sync(); });
+      }
+      function load(force) {
+        if (loaded) return;
+        loaded = true;
+        video.removeAttribute('data-src');
+        video.src = clip;
+        if (!userPaused && (inView || force)) play();
+      }
+
+      video.addEventListener('play', function () {
+        if (!inView && hasIO) { video.pause(); return; }
+        sync();
+        card.classList.add('is-playing', 'was-played');
+        if (!spRaf) spRaf = requestAnimationFrame(tick);
+      });
+      video.addEventListener('pause', function () {
+        sync();
+        card.classList.remove('is-playing');
+      });
+      btn.addEventListener('click', function () {
+        if (!loaded) { userPaused = false; load(true); return; }
+        if (video.paused) { userPaused = false; play(); } else { userPaused = true; video.pause(); }
+      });
+
+      if (!hasIO) { inView = true; load(true); return; }
+      new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) load(false);
+      }, { rootMargin: '420px 0px' }).observe(card);
+      new IntersectionObserver(function (entries) {
+        inView = entries[0].isIntersecting;
+        if (!loaded) return;
+        if (inView && !userPaused) play();
+        else if (!inView && !video.paused) video.pause();
+      }, { threshold: 0.15 }).observe(card);
+    });
+
+    /* --------------------- 5. Unified Image + Video Lightbox --------------------- */
+    var lb = doc.getElementById('lightbox');
+    var lbImg = lb.querySelector('.lb-img');
+    var lbVid = lb.querySelector('.lb-video');
+    var lbText = lb.querySelector('.lb-text');
+    var lbCount = lb.querySelector('.lb-count');
+    var lbClose = lb.querySelector('.lb-close');
+    var lbPrev = lb.querySelector('.lb-prev');
+    var lbNext = lb.querySelector('.lb-next');
+    var group = [], index = 0, opener = null;
+
+    function itemAlt(a) {
+      var img = a.querySelector('img');
+      return a.getAttribute('data-alt') || (img ? img.getAttribute('alt') : '') || '';
+    }
+    function stopLbVideo() {
+      try { lbVid.pause(); } catch (err) { /* ignore */ }
+      lbVid.removeAttribute('src');
+      lbVid.removeAttribute('poster');
+      lbVid.load();
+      lbVid.hidden = true;
+    }
+    function show() {
+      var a = group[index];
+      var isVid = a.getAttribute('data-type') === 'video';
+      var href = a.getAttribute('href');
+      if (isVid) {
+        lbImg.hidden = true;
+        lbImg.removeAttribute('src');
+        var poster = a.getAttribute('data-poster');
+        if (poster) lbVid.setAttribute('poster', poster); else lbVid.removeAttribute('poster');
+        lbVid.src = href;
+        lbVid.hidden = false;
+        var p = lbVid.play();
+        if (p && p.catch) p.catch(function () { /* ignore */ });
+      } else {
+        stopLbVideo();
+        lbImg.src = href;
+        lbImg.alt = itemAlt(a);
+        lbImg.hidden = false;
+      }
+      lbText.textContent = a.getAttribute('data-caption') || itemAlt(a);
+      lbCount.textContent = group.length > 1 ? (index + 1) + ' / ' + group.length : '';
+      lbPrev.hidden = lbNext.hidden = group.length < 2;
+    }
+    function open(a) {
+      var name = a.getAttribute('data-gallery');
+      group = Array.prototype.slice.call(doc.querySelectorAll('a[data-gallery="' + name + '"]'));
+      index = Math.max(0, group.indexOf(a));
+      opener = a;
+      show();
+      lb.hidden = false;
+      root.classList.add('lb-open');
+      lbClose.focus();
+    }
+    function close() {
+      if (lb.hidden) return;
+      lb.hidden = true;
+      root.classList.remove('lb-open');
+      lbImg.removeAttribute('src');
+      lbImg.hidden = true;
+      stopLbVideo();
+      if (opener && opener.focus) opener.focus();
+    }
+    function go(step) {
+      if (group.length < 2) return;
+      index = (index + step + group.length) % group.length;
+      show();
+    }
+    doc.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('a[data-gallery]') : null;
+      if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      open(a);
+    });
+    lbClose.addEventListener('click', close);
+    lbPrev.addEventListener('click', function () { go(-1); });
+    lbNext.addEventListener('click', function () { go(1); });
+    lb.querySelector('[data-lb-close]').addEventListener('click', close);
+    lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
+    doc.addEventListener('keydown', function (e) {
+      if (lb.hidden) return;
+      if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); close(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+      else if (e.key === 'Tab') {
+        var f = [lbClose, lbPrev, lbNext].filter(function (b) { return !b.hidden; });
+        var i = f.indexOf(doc.activeElement);
+        e.preventDefault();
+        var n = e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i === f.length - 1 ? 0 : i + 1);
+        f[n].focus();
+      }
+    });
+    var touchX = null;
+    lb.addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', function (e) {
+      if (touchX === null) return;
+      var dx = e.changedTouches[0].clientX - touchX;
+      touchX = null;
+      if (Math.abs(dx) > 45) go(dx < 0 ? 1 : -1);
+    });
+
+    /* ---------------------- 6. Hero crystalline lattice canvas ---------------------- */
+    (function heroCrystal() {
+      var hero = doc.querySelector('.hero');
+      var canvas = hero && hero.querySelector('.hero-canvas');
+      if (!canvas || !canvas.getContext) return;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      var toggle = hero.querySelector('.hero-toggle');
+      var shade = hero.querySelector('.hero-shade');
+
+      var W = 0, H = 0, dpr = 1, a = 38, TH = -0.32, C = Math.cos(TH), S = Math.sin(TH), cx = 0, cy = 0;
+      var atoms = [], grid = {}, hops = [], flashes = [];
+      var sprAtom = null, sprHot = null, sprSite = null, rA = 0, rH = 0, rV = 0;
+      var running = false, userPaused = false, allowMotion = !reduced(), onScreen = true, raf = 0, last = 0, clock = 0;
+      var avoid = [];
+
+      function key(i, j) { return i + ',' + j; }
+      function sitePos(i, j) {
+        // Triangular / {111} close-packed crystal projection
+        var px = i + 0.5 * j;
+        var py = j * 0.8660254;
+        return [cx + a * (px * C - py * S), cy + a * (px * S + py * C)];
+      }
+      function smooth(e0, e1, x) { var t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
+      function rnd(lo, hi) { return lo + Math.random() * (hi - lo); }
+
+      function sprite(r, stops) {
+        var c = doc.createElement('canvas');
+        var s = Math.max(2, Math.ceil(2 * r * dpr));
+        c.width = c.height = s;
+        var g = c.getContext('2d');
+        var grd = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+        stops.forEach(function (st) { grd.addColorStop(st[0], st[1]); });
+        g.fillStyle = grd;
+        g.fillRect(0, 0, s, s);
+        return c;
+      }
+
+      function textRects() {
+        var hr = hero.getBoundingClientRect();
+        var out = [];
+        each(hero.querySelectorAll('.hero-copy, .stats'), function (el) {
+          var r = el.getBoundingClientRect();
+          out.push([r.left - hr.left, r.top - hr.top, r.right - hr.left, r.bottom - hr.top]);
+        });
+        return out;
+      }
+      function mask(x, y) {
+        var edge = smooth(0, H * 0.12, y) * smooth(H, H * 0.82, y) * smooth(0, W * 0.05, x) * smooth(W, W * 0.95, x);
+        var m = W < 700 ? 0.72 : 0.18 + 0.82 * smooth(W * 0.24, W * 0.72, x);
+        for (var k = 0; W >= 700 && k < avoid.length; k++) {
+          var r = avoid[k];
+          var dx = Math.max(r[0] - x, 0, x - r[2]);
+          var dy = Math.max(r[1] - y, 0, y - r[3]);
+          var d = Math.sqrt(dx * dx + dy * dy);
+          m *= 0.28 + 0.72 * smooth(0, 72, d);
+        }
+        return Math.max(0, Math.min(1, m * (0.25 + 0.75 * edge)));
+      }
+
+      function build() {
+        W = Math.max(1, Math.round(hero.clientWidth));
+        H = Math.max(1, Math.round(hero.clientHeight));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        a = W < 700 ? 32 : 38;
+        cx = W * 0.65; cy = H * 0.48;
+        rA = a * 0.34; rH = a * 0.96; rV = a * 0.72;
+        sprAtom = sprite(rA, [[0, 'rgba(220,235,250,0.92)'], [0.22, 'rgba(175,205,232,0.65)'], [0.55, 'rgba(112,166,206,0.14)'], [1, 'rgba(112,166,206,0)']]);
+        sprHot = sprite(rH, [[0, 'rgba(255,255,255,1)'], [0.12, 'rgba(255,198,162,0.95)'], [0.35, 'rgba(230,110,60,0.52)'], [1, 'rgba(177,4,14,0)']]);
+        sprSite = sprite(rV, [[0, 'rgba(240,128,62,0.28)'], [0.55, 'rgba(177,4,14,0.11)'], [1, 'rgba(177,4,14,0)']]);
+        avoid = textRects();
+        atoms = []; grid = {}; hops = []; flashes = [];
+
+        var rad = Math.ceil(Math.hypot(W, H) / a) + 3;
+        for (var i = -rad; i <= rad; i++) {
+          for (var j = -rad; j <= rad; j++) {
+            var p = sitePos(i, j);
+            if (p[0] < -a || p[0] > W + a || p[1] < -a || p[1] > H + a) continue;
+            grid[key(i, j)] = atoms.length;
+            atoms.push({
+              i: i, j: j, x0: p[0], y0: p[1], m: mask(p[0], p[1]),
+              p1: rnd(0, 6.283), p2: rnd(0, 6.283), p3: rnd(0, 6.283), p4: rnd(0, 6.283),
+              w1: rnd(1.1, 2.3), w2: rnd(1.0, 2.5), gone: false, busy: false
+            });
+          }
+        }
+        var want = W < 700 ? 2 : 4, tries = 0;
+        while (hops.length < want && tries++ < 400) {
+          var at = atoms[Math.floor(Math.random() * atoms.length)];
+          if (!at || at.gone || at.m < 0.6) continue;
+          var ok = true;
+          for (var q = 0; q < hops.length; q++) {
+            if (Math.hypot(hops[q].i - at.i, hops[q].j - at.j) < 4) ok = false;
+          }
+          if (!ok) continue;
+          at.gone = true;
+          grid[key(at.i, at.j)] = -1;
+          hops.push({ i: at.i, j: at.j, trail: [[at.x0, at.y0]], mode: 'idle', wait: rnd(0.2, 1.3), mover: -1, t: 0, dur: 1, peak: 0, win: false });
+        }
+      }
+
+      var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]];
+      function nbrs(v) {
+        var list = [];
+        dirs.forEach(function (d) {
+          var idx = grid[key(v.i + d[0], v.j + d[1])];
+          if (idx === undefined || idx < 0) return;
+          var at = atoms[idx];
+          if (at.busy || at.m < 0.35) return;
+          list.push(idx);
+        });
+        return list;
+      }
+
+      function update(dt) {
+        clock += dt;
+        for (var k = 0; k < hops.length; k++) {
+          var v = hops[k];
+          if (v.mode === 'idle') {
+            v.wait -= dt;
+            if (v.wait > 0) continue;
+            var ns = nbrs(v);
+            if (!ns.length) { v.wait = rnd(0.4, 1); continue; }
+            v.mover = ns[Math.floor(Math.random() * ns.length)];
+            atoms[v.mover].busy = true;
+            v.win = Math.random() < 0.26;
+            v.dur = v.win ? rnd(0.85, 1.05) : rnd(0.5, 0.85);
+            v.peak = rnd(0.22, 0.46);
+            v.t = 0;
+            v.mode = 'try';
+          } else {
+            v.t += dt;
+            if (v.t < v.dur) continue;
+            var m = atoms[v.mover];
+            m.busy = false;
+            if (v.win) {
+              var oi = m.i, oj = m.j;
+              var vp = sitePos(v.i, v.j);
+              grid[key(v.i, v.j)] = v.mover;
+              grid[key(oi, oj)] = -1;
+              m.i = v.i; m.j = v.j; m.x0 = vp[0]; m.y0 = vp[1]; m.m = mask(vp[0], vp[1]);
+              v.i = oi; v.j = oj;
+              var np = sitePos(oi, oj);
+              v.trail.push([np[0], np[1]]);
+              if (v.trail.length > 32) v.trail.shift();
+              flashes.push({ x: np[0], y: np[1], t: 0, m: mask(np[0], np[1]) });
+            }
+            v.mover = -1;
+            v.mode = 'idle';
+            v.wait = v.win ? rnd(0.6, 1.5) : rnd(0.25, 1.0);
+          }
+        }
+        for (var f = flashes.length - 1; f >= 0; f--) {
+          flashes[f].t += dt;
+          if (flashes[f].t > 1.1) flashes.splice(f, 1);
+        }
+      }
+
+      function moverOffset(v) {
+        var u = Math.min(1, v.t / v.dur);
+        return v.win ? (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2) : v.peak * Math.sin(Math.PI * u);
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        var J = a * 0.048, t = clock, k, v, n, p;
+
+        // Subtle crystal lattice bonds
+        ctx.lineWidth = 1;
+        for (k = 0; k < atoms.length; k++) {
+          var at0 = atoms[k];
+          if (at0.gone || at0.m < 0.12) continue;
+          [[1, 0], [0, 1], [1, -1]].forEach(function (d) {
+            var jx = grid[key(at0.i + d[0], at0.j + d[1])];
+            if (jx === undefined || jx < 0) return;
+            var at1 = atoms[jx];
+            if (at1.gone) return;
+            var alpha = 0.08 * Math.min(at0.m, at1.m);
+            ctx.strokeStyle = 'rgba(175,205,232,' + alpha.toFixed(3) + ')';
+            ctx.beginPath();
+            ctx.moveTo(at0.x0, at0.y0);
+            ctx.lineTo(at1.x0, at1.y0);
+            ctx.stroke();
+          });
+        }
+
+        // Defect migration trails
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (k = 0; k < hops.length; k++) {
+          v = hops[k];
+          n = v.trail.length;
+          for (var s = 1; s < n; s++) {
+            var p0 = v.trail[s - 1], p1 = v.trail[s];
+            var age = s / n;
+            var mm = mask((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2);
+            ctx.strokeStyle = 'rgba(206,96,38,' + (0.24 * age * mm).toFixed(3) + ')';
+            ctx.lineWidth = 7;
+            ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+            ctx.strokeStyle = 'rgba(255,155,120,' + (0.72 * age * mm).toFixed(3) + ')';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+          }
+        }
+
+        // Defect sites
+        for (k = 0; k < hops.length; k++) {
+          v = hops[k];
+          p = sitePos(v.i, v.j);
+          var vm = mask(p[0], p[1]);
+          ctx.globalAlpha = vm;
+          ctx.drawImage(sprSite, p[0] - rV, p[1] - rV, 2 * rV, 2 * rV);
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = 'rgba(255,160,120,' + (0.58 * vm).toFixed(3) + ')';
+          ctx.lineWidth = 1.25;
+          ctx.beginPath(); ctx.arc(p[0], p[1], a * 0.2, 0, 6.2832); ctx.stroke();
+        }
+
+        // Lattice atoms
+        for (k = 0; k < atoms.length; k++) {
+          var at = atoms[k];
+          if (at.gone || at.busy) continue;
+          var x = at.x0 + J * (Math.sin(at.w1 * t + at.p1) + 0.5 * Math.sin(1.7 * at.w2 * t + at.p2));
+          var y = at.y0 + J * (Math.sin(at.w2 * t + at.p3) + 0.5 * Math.sin(1.9 * at.w1 * t + at.p4));
+          ctx.globalAlpha = 0.9 * at.m;
+          ctx.drawImage(sprAtom, x - rA, y - rA, 2 * rA, 2 * rA);
+        }
+
+        // Jumping atoms
+        for (k = 0; k < hops.length; k++) {
+          v = hops[k];
+          if (v.mode !== 'try' || v.mover < 0) continue;
+          var mv = atoms[v.mover];
+          var target = sitePos(v.i, v.j);
+          var sft = moverOffset(v);
+          var mx = mv.x0 + (target[0] - mv.x0) * sft;
+          var my = mv.y0 + (target[1] - mv.y0) * sft;
+          var glow = v.win ? 1 : Math.min(1, 0.35 + sft / v.peak * 0.65);
+          ctx.globalAlpha = Math.max(mv.m, 0.35) * glow;
+          ctx.drawImage(sprHot, mx - rH, my - rH, 2 * rH, 2 * rH);
+          ctx.globalAlpha = 0.95 * Math.max(mv.m, 0.35);
+          ctx.drawImage(sprAtom, mx - rA, my - rA, 2 * rA, 2 * rA);
+        }
+        ctx.globalAlpha = 1;
+
+        for (k = 0; k < flashes.length; k++) {
+          var fl = flashes[k];
+          var u = fl.t / 1.1;
+          ctx.strokeStyle = 'rgba(255,165,125,' + (0.6 * (1 - u) * fl.m).toFixed(3) + ')';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(fl.x, fl.y, a * (0.2 + 1.05 * u), 0, 6.2832); ctx.stroke();
+        }
+      }
+
+      function frame(ts) {
+        raf = 0;
+        if (!running) return;
+        if (W < 700 && ts - last < 30) { raf = requestAnimationFrame(frame); return; }
+        var dt = Math.min(0.05, Math.max(0, (ts - last) / 1000));
+        last = ts;
+        update(dt);
+        draw();
+        raf = requestAnimationFrame(frame);
+      }
+      function start() {
+        if (running || userPaused || !allowMotion || !onScreen || doc.hidden) return;
+        running = true;
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+      function stop() {
+        running = false;
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      function warm() {
+        for (var n = 0; n < 600; n++) update(0.05);
+        flashes = [];
+      }
+      function still() {
+        for (var n = 0; n < 800; n++) update(0.05);
+        each(hops, function (v) {
+          if (v.mode === 'try') { atoms[v.mover].busy = false; v.mode = 'idle'; v.mover = -1; }
+        });
+        flashes = [];
+        draw();
+      }
+      function syncToggle() {
+        if (!toggle) return;
+        var playing = allowMotion && !userPaused;
+        toggle.innerHTML = '<i class="fa-solid ' + (playing ? 'fa-pause' : 'fa-play') + '" aria-hidden="true"></i><span>' + (playing ? 'Pause' : 'Play') + '</span>';
+        toggle.setAttribute('aria-label', playing ? 'Pause background animation' : 'Play background animation');
+      }
+
+      build();
+      if (allowMotion) { warm(); draw(); start(); } else { still(); }
+      if (doc.fonts && doc.fonts.ready) {
+        doc.fonts.ready.then(function () {
+          avoid = textRects();
+          each(atoms, function (at) { at.m = mask(at.x0, at.y0); });
+          if (!running) draw();
+        });
+      }
+      if (toggle) {
+        toggle.hidden = false;
+        syncToggle();
+        toggle.addEventListener('click', function () {
+          if (!allowMotion) { allowMotion = true; userPaused = false; }
+          else userPaused = !userPaused;
+          syncToggle();
+          if (userPaused) stop(); else start();
+        });
+      }
+      if (hasIO) {
+        new IntersectionObserver(function (entries) {
+          onScreen = entries[0].isIntersecting;
+          if (onScreen) start(); else stop();
+        }).observe(hero);
+      }
+      doc.addEventListener('visibilitychange', function () {
+        if (doc.hidden) stop(); else start();
+      });
+      var rt = 0;
+      window.addEventListener('resize', function () {
+        clearTimeout(rt);
+        rt = setTimeout(function () {
+          if (Math.abs(hero.clientWidth - W) < 2 && Math.abs(hero.clientHeight - H) < 60) return;
+          build();
+          if (allowMotion) { warm(); draw(); } else still();
+        }, 180);
+      });
+      if (shade && window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+        var pend = false, px = 0, py = 0;
+        hero.addEventListener('pointermove', function (e) {
+          var r = hero.getBoundingClientRect();
+          px = e.clientX - r.left; py = e.clientY - r.top;
+          if (pend) return;
+          pend = true;
+          requestAnimationFrame(function () {
+            pend = false;
+            shade.style.setProperty('--mx', px + 'px');
+            shade.style.setProperty('--my', py + 'px');
+          });
+        });
+      }
+    })();
+  })();
+  </script>
+</body>
+</html>
